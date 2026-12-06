@@ -209,6 +209,7 @@ export async function GET(req: NextRequest) {
         unit?: string;
         normalRange?: string;
         status?: string;
+        critical?: boolean;
       }>;
       createdAt?: Date;
       updatedAt?: Date;
@@ -552,7 +553,7 @@ export async function GET(req: NextRequest) {
             parameter: p.name || "Parameter",
             value: `${p.value || "-"} ${p.unit || ""}`.trim(),
             normalRange: p.normalRange || "-",
-            severity: p.status === "high" ? "critical" : "low",
+            severity: p.critical ? "critical" : p.status === "high" ? "high" : "low",
             branch: r.branch || "Dehradun Main Lab",
             doctor: r.doctor || "Pending",
             notified: Boolean(r.delivered || r.approved),

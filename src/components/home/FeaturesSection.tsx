@@ -49,7 +49,7 @@ export default function FeaturesSection() {
               key={title}
               className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950 text-white transition-colors group-hover:bg-blue-700">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-900/15 transition-all group-hover:-translate-y-0.5 group-hover:bg-indigo-700">
                 <Icon className="h-5 w-5" />
               </span>
               <h3 className="mt-5 text-base font-semibold text-slate-900">{title}</h3>

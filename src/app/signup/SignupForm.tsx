@@ -49,8 +49,8 @@ export default function SignupForm(){
   };
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
-        <div className="col-span-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
           <label className="form-label">Full Name *</label>
           <input {...register("name", {required:"Name required"})} className="form-input" placeholder="Rahul Sharma"/>
           {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>}

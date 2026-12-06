@@ -5,6 +5,7 @@ export interface IReport extends Document {
   patientId: string;
   patientName: string;
   testName: string;
+  testCode?: string;
   testCategory: string;
   status: "pending" | "processing" | "completed";
   collectionDate: string;
@@ -16,6 +17,7 @@ export interface IReport extends Document {
     unit: string;
     normalRange: string;
     status: "normal" | "high" | "low";
+    critical?: boolean;
     percentile?: number;
   }>;
   pdfUrl?: string;
@@ -42,6 +44,7 @@ const ParameterSchema = new Schema({
   unit: String,
   normalRange: String,
   status: { type: String, enum: ["normal", "high", "low"], default: "normal" },
+  critical: { type: Boolean, default: false },
   percentile: Number,
 });
 
@@ -51,6 +54,7 @@ const ReportSchema = new Schema<IReport>(
     patientId: { type: String, required: true, index: true },
     patientName: { type: String, required: true },
     testName: { type: String, required: true },
+    testCode: { type: String, trim: true, index: true },
     testCategory: { type: String, required: true },
     status: { type: String, enum: ["pending", "processing", "completed"], default: "pending", index: true },
     collectionDate: { type: String, required: true, index: true },

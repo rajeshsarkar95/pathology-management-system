@@ -41,7 +41,7 @@ const sidebarItems: { id: DashView; label: string; icon: React.ElementType }[] =
   { id: "reports", label: "My Reports", icon: FileText },
   { id: "history", label: "Test History", icon: Clock },
   { id: "Patientregistration", label: "Patient Registration", icon: User },
-  { id: "HomeSampleCollection", label: "HomeSampleCollection", icon: Mouse },
+  { id: "HomeSampleCollection", label: "Home collection", icon: Mouse },
 ];
 
 function clearAuthSession() {
@@ -142,21 +142,23 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
+    <div className="min-h-screen bg-slate-50">
+      {mobileMenuOpen && <button type="button" className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-sm md:hidden" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)} />}
       {/* Mobile Header */}
-      <header className="md:hidden bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-xl md:hidden">
         <Link href="/" className="flex items-center gap-2 no-underline">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 shadow-sm shadow-indigo-900/20">
             <Activity className="w-4 h-4 text-white" />
           </div>
           <span className="font-semibold text-slate-900 text-sm">
-            <span className="text-blue-600">LAL</span> Pathology
+            <span className="text-indigo-600">LAL</span> Pathology
           </span>
         </Link>
+        <span className="hidden text-xs font-medium text-slate-500 sm:block">{sidebarItems.find((item) => item.id === view)?.label || "Overview"}</span>
         <button
           type="button"
           onClick={() => setMobileMenuOpen((v) => !v)}
-          className="p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          className="rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100"
           aria-label="Toggle navigation"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -166,22 +168,23 @@ export default function DashboardPage() {
       {/* Sidebar */}
       <aside
         className={cn(
-          "w-60 bg-white border-r border-slate-100 flex-col fixed top-0 left-0 h-full z-40 pt-0 transition-transform",
-          mobileMenuOpen ? "flex translate-x-0" : "hidden md:flex"
+          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white pt-0 shadow-2xl shadow-slate-900/10 transition-transform duration-200 md:z-30 md:w-64 md:shadow-none",
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         )}
       >
-        <div className="p-4 border-b border-slate-100">
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <Link href="/" className="flex items-center gap-2 no-underline">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 shadow-sm shadow-indigo-900/20">
               <Activity className="w-4 h-4 text-white" />
             </div>
             <span className="font-semibold text-slate-900 text-sm">
-              <span className="text-blue-600">LAL</span> Pathology
+              <span className="text-indigo-600">LAL</span> Pathology
             </span>
           </Link>
+          <button type="button" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 md:hidden" aria-label="Close navigation" onClick={() => setMobileMenuOpen(false)}><X className="h-5 w-5" /></button>
         </div>
-        <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+        <div className="mx-3 my-3 flex items-center gap-3 rounded-2xl bg-slate-50 p-3 ring-1 ring-inset ring-slate-200/70">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-xs font-bold text-indigo-700">
             {initials}
           </div>
           <div className="min-w-0">
@@ -189,8 +192,8 @@ export default function DashboardPage() {
             <p className="text-slate-400 text-xs">{user.patientId || "Patient"}</p>
           </div>
         </div>
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider px-2 mb-2">
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
             Main Menu
           </p>
           {sidebarItems.map(({ id, label, icon: Icon }) => (
@@ -208,7 +211,7 @@ export default function DashboardPage() {
             Book Test
           </Link>
         </nav>
-        <div className="p-3 border-t border-slate-100">
+        <div className="border-t border-slate-100 p-3">
           <button
             onClick={logout}
             className="sidebar-item w-full text-left text-red-500 hover:bg-red-50 hover:text-red-600"
@@ -219,13 +222,19 @@ export default function DashboardPage() {
         </div>
       </aside>
 
-      <main className="md:ml-60 flex-1 bg-slate-50 min-h-screen p-4 sm:p-6">
+      <main className="min-h-[calc(100vh-3.75rem)] md:ml-64">
+        <div className="sticky top-[3.75rem] z-20 hidden border-b border-slate-200/80 bg-white/90 px-6 py-3 backdrop-blur-xl md:flex md:items-center md:justify-between lg:px-8">
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Patient portal</p><p className="mt-0.5 text-sm font-semibold text-slate-900">{sidebarItems.find((item) => item.id === view)?.label || "Overview"}</p></div>
+          <div className="flex items-center gap-3"><div className="text-right"><p className="text-xs font-semibold text-slate-800">{displayName}</p><p className="text-[11px] text-slate-500">{user.patientId || "Patient"}</p></div><div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">{initials}</div></div>
+        </div>
+        <div className="mx-auto w-full max-w-screen-2xl p-4 sm:p-6 lg:p-8">
         {view === "overview" && <DashboardOverview user={{ name: displayName }} onNavigate={handleSelectView} />}
         {view === "reports" && <ReportsList />}
         {view === "history" && <TestHistory />}
         {view === "Doctor" && <AddDoctors />}
         {view === "Patientregistration" && <Patientregistration />}
         {view === "HomeSampleCollection" && <HomeSampleCollection />}
+        </div>
       </main>
     </div>
   );

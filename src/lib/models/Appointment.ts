@@ -5,6 +5,7 @@ export interface IAppointment extends Document {
   phone: string;
   email?: string;
   testType: string;
+  testCode?: string;
   collectionType: "home" | "lab" | "lab2";
   preferredDate: string;
   preferredTime: string;
@@ -24,6 +25,7 @@ const AppointmentSchema = new Schema<IAppointment>(
     phone:{type:String,required:true},
     email:String,
     testType:{type:String,required:true },
+    testCode:{type:String,trim:true,index:true},
     collectionType:{type:String,enum:["home","lab","lab2"],default:"home"},
     preferredDate:{type:String,required:true,index:true},
     preferredTime:{type:String,required:true},

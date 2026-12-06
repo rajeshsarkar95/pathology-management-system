@@ -447,9 +447,9 @@ export default function HomeSampleCollection(){
 
   /* ---------- render ---------- */
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Home Sample Collection</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Home Sample Collection</h1>
         <p className="mt-1 text-slate-500">
           Schedule home visits, assign phlebotomists and track sample collection.
         </p>

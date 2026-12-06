@@ -60,7 +60,8 @@ export type QuickActionTarget =
   | "HomeSampleCollection"
   | "upload"
   | "patients"
-  | "appointments";
+  | "appointments"
+  | "tests";
 
 interface DashboardAnalyticsProps {
   userName?: string;
@@ -381,15 +382,12 @@ export default function DashboardAnalytics({
       <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1
-              className="text-2xl font-bold text-slate-900"
-              style={{ fontFamily: "DM Serif Display, serif" }}
-            >
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
               {mode === "admin"
                 ? "Lab Command Center & Analytics"
                 : `Welcome back, ${firstName}`}
             </h1>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               Live Database
             </span>
@@ -400,7 +398,7 @@ export default function DashboardAnalytics({
         </div>
 
         {/* Date-Range & Branch Filters */}
-        <div className="card p-2.5 flex flex-wrap items-center gap-2">
+        <div className="card flex flex-wrap items-center gap-2.5 p-3 shadow-sm">
           <div className="flex flex-wrap items-center bg-slate-100 rounded-lg p-0.5">
             {(
               [
@@ -479,7 +477,7 @@ export default function DashboardAnalytics({
       </div>
 
       {/* Quick Actions */}
-      <div className="card p-3.5">
+      <div className="card p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-blue-600" />

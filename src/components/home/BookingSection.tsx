@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { TEST_CATEGORIES, TIME_SLOTS } from "@/lib/utils";
+import { TIME_SLOTS } from "@/lib/utils";
 import SectionHeader from "./SectionHeader";
 
 interface BookingForm {
@@ -18,15 +18,23 @@ interface BookingForm {
 
 export default function BookingSection() {
   const [loading, setLoading] = useState(false);
+  const [tests, setTests] = useState<Array<{ code: string; name: string; price: number; discount?: number }>>([]);
   const { register, handleSubmit, reset, formState: { errors } } = useForm<BookingForm>();
+
+  useEffect(() => {
+    fetch("/api/tests").then((response) => response.json()).then((json) => {
+      if (json?.success && Array.isArray(json.data)) setTests(json.data);
+    }).catch(() => {});
+  }, []);
 
   const onSubmit = async (data: BookingForm) => {
     setLoading(true);
     try {
+      const selectedTest = tests.find((test) => test.code === data.testType);
       const res = await fetch("/api/appointments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, testCode: selectedTest?.code }),
       });
       if (res.ok) {
         toast.success("Appointment confirmed. We'll call you shortly.");
@@ -77,7 +85,8 @@ export default function BookingSection() {
             <div>
               <label className="form-label" htmlFor="testType">Test required</label>
               <select id="testType" {...register("testType", { required: true })} className="form-input">
-                {TEST_CATEGORIES.map((test) => <option key={test}>{test}</option>)}
+                <option value="">Select an active test</option>
+                {tests.map((test) => <option key={test.code} value={test.code}>{test.name} — ₹{Math.round(test.price * (1 - (test.discount || 0) / 100))}</option>)}
               </select>
             </div>
             <div>
@@ -119,7 +128,7 @@ export default function BookingSection() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 w-full rounded-xl bg-slate-950 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
+            className="btn-primary mt-6 w-full py-3 disabled:opacity-60"
           >
             {loading ? "Booking…" : "Confirm appointment"}
           </button>

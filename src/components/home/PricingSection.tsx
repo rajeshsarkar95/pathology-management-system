@@ -41,7 +41,7 @@ export default function PricingSection() {
               key={plan.name}
               className={`flex flex-col rounded-3xl border p-6 ${
                 plan.featured
-                  ? "border-slate-900 bg-slate-950 text-white shadow-xl"
+                  ? "border-indigo-700 bg-gradient-to-br from-indigo-700 to-indigo-950 text-white shadow-xl shadow-indigo-900/15"
                   : "border-slate-200 bg-white text-slate-900"
               }`}
             >
@@ -55,7 +55,7 @@ export default function PricingSection() {
               <ul className="mt-6 space-y-3 text-sm">
                 {plan.points.map((point) => (
                   <li key={point} className="flex items-start gap-2">
-                    <Check className={`mt-0.5 h-4 w-4 ${plan.featured ? "text-blue-300" : "text-blue-600"}`} />
+                  <Check className={`mt-0.5 h-4 w-4 ${plan.featured ? "text-indigo-200" : "text-indigo-600"}`} />
                     <span className={plan.featured ? "text-slate-200" : "text-slate-600"}>{point}</span>
                   </li>
                 ))}
@@ -64,8 +64,8 @@ export default function PricingSection() {
                 href="/#booking"
                 className={`mt-8 inline-flex justify-center rounded-xl px-4 py-2.5 text-sm font-semibold no-underline ${
                   plan.featured
-                    ? "bg-white text-slate-950 hover:bg-slate-100"
-                    : "bg-slate-950 text-white hover:bg-slate-800"
+                    ? "bg-white text-indigo-800 hover:bg-indigo-50"
+                    : "bg-indigo-600 text-white hover:bg-indigo-700"
                 }`}
               >
                 Book this test

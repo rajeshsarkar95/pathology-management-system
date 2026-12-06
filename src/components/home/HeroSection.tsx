@@ -11,18 +11,15 @@ const rows = [
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[#f6f7f9] pt-16">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(10,94,192,0.12),_transparent_55%)]" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.05fr_0.95fr]">
+    <section className="relative overflow-hidden bg-slate-50 pt-16">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.12),_transparent_55%)]" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
             <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
             NABL accredited diagnostic lab
           </div>
-          <h1
-            className="mt-6 max-w-xl text-4xl leading-[1.08] text-slate-950 sm:text-5xl lg:text-[3.4rem]"
-            style={{ fontFamily: "DM Serif Display, serif" }}
-          >
+          <h1 className="mt-6 max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.5rem]">
             Blood reports, delivered with the calm of a modern product.
           </h1>
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -32,14 +29,14 @@ export default function HeroSection() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/signup"
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white no-underline shadow-lg shadow-slate-900/10 transition-all hover:-translate-y-px hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white no-underline shadow-lg shadow-indigo-900/15 transition-all hover:-translate-y-px hover:bg-indigo-700"
             >
               Open the portal
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/#booking"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 no-underline transition-colors hover:border-slate-400 hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 no-underline shadow-sm transition-all hover:-translate-y-px hover:border-indigo-200 hover:bg-indigo-50"
             >
               Book a test
             </Link>
@@ -59,7 +56,7 @@ export default function HeroSection() {
             <p className="font-semibold text-slate-800">Sample ready</p>
             <p className="text-slate-500">Thyroid profile · preview</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_30px_80px_-40px_rgba(15,23,42,0.45)]">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-2 shadow-[0_32px_90px_-48px_rgba(49,46,129,0.42)] sm:p-3">
             <div className="flex items-center gap-2 border-b border-slate-100 px-3 py-2">
               <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
               <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
@@ -69,7 +66,7 @@ export default function HeroSection() {
             <div className="p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
                     <Activity className="h-4 w-4" />
                   </span>
                   <div>

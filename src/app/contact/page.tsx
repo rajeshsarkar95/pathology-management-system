@@ -17,26 +17,26 @@ export default function ContactPage() {
       <Navbar />
       <div className="pt-16">
         {/* Hero */}
-        <div className="bg-slate-900 py-12 px-4 text-center">
+        <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-700 px-4 py-16 text-center sm:py-20">
           <p className="text-blue-400 text-xs font-semibold uppercase tracking-widest mb-3">Get in Touch</p>
-          <h1 className="text-white text-3xl mb-3" style={{ fontFamily: "DM Serif Display, serif" }}>Contact & Locations</h1>
+          <h1 className="mb-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Contact & Locations</h1>
           <p className="text-slate-400 text-sm">Visit us, call us, or send a message — we respond within 2 hours.</p>
         </div>
 
-        <section className="py-16 px-4">
-          <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12">
+        <section className="bg-slate-50 px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-2 lg:gap-10">
             {/* Info */}
             <div>
-              <div className="space-y-6 mb-8">
+              <div className="mb-6 grid gap-3 sm:grid-cols-2">
                 {[
                   { icon: MapPin, title: "Main Laboratory", detail: "45-A, Rajpur Road, Near Clock Tower,\nDehradun, Uttarakhand – 248001" },
                   { icon: Phone, title: "Phone & WhatsApp", detail: "+91 135 2650 400\n+91 98970 45632 (WhatsApp)" },
                   { icon: Mail, title: "Email", detail: "reports@lalpathology.in\nsupport@lalpathology.in" },
                   { icon: Clock, title: "Lab Hours", detail: "Mon–Sat: 6:00 AM – 8:00 PM\nSunday: 7:00 AM – 1:00 PM" },
                 ].map(({ icon: Icon, title, detail }) => (
-                  <div key={title} className="flex gap-4">
-                    <div className="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Icon className="w-5 h-5 text-blue-600" />
+                  <div key={title} className="flex gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                    <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-indigo-50">
+                      <Icon className="h-5 w-5 text-indigo-600" />
                     </div>
                     <div>
                       <p className="font-semibold text-slate-800 text-sm mb-1">{title}</p>
@@ -46,7 +46,7 @@ export default function ContactPage() {
                 ))}
               </div>
 
-              <div className="bg-blue-50 rounded-2xl p-5 border border-blue-100">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
                 <p className="font-semibold text-blue-700 text-sm mb-3">🏥 All Branch Centres</p>
                 <ul className="space-y-1.5">
                   {branches.map(b => (
@@ -62,7 +62,7 @@ export default function ContactPage() {
             {/* Right: Map + Form */}
             <div>
               {/* Map placeholder */}
-              <div className="bg-gradient-to-br from-blue-50 to-slate-100 rounded-2xl h-56 flex items-center justify-center border border-slate-200 mb-5">
+              <div className="mb-5 flex h-56 items-center justify-center rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-slate-100 shadow-sm">
                 <div className="text-center">
                   <p className="text-4xl mb-2">📍</p>
                   <p className="font-semibold text-slate-700 text-sm">LAL Pathology — Dehradun</p>
@@ -79,7 +79,7 @@ export default function ContactPage() {
               </div>
 
               {/* Contact form */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6">
+              <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6">
                 <h3 className="font-semibold text-slate-800 mb-4">Send us a Message</h3>
                 <ContactForm />
               </div>

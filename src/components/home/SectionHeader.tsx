@@ -16,8 +16,7 @@ export default function SectionHeader({
         {eyebrow}
       </p>
       <h2
-        className="text-3xl leading-tight text-slate-900 sm:text-4xl"
-        style={{ fontFamily: "DM Serif Display, serif" }}
+        className="font-sans text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl"
       >
         {title}
       </h2>

@@ -83,7 +83,7 @@ export default function ReportsList() {
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900" style={{ fontFamily: "DM Serif Display, serif" }}>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
               My Reports
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">{total} report(s) found</p>

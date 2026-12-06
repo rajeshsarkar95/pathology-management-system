@@ -64,7 +64,7 @@ export default function TestHistory() {
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl font-bold text-slate-900" style={{ fontFamily: "DM Serif Display, serif" }}>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
           Test History
         </h1>
         <div className="flex flex-wrap gap-2">

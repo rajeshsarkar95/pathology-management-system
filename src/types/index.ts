@@ -26,6 +26,7 @@ export interface ReportParameter {
   unit: string;
   normalRange: string;
   status: "normal" | "high" | "low";
+  critical?: boolean;
   percentile?: number;
 }
 
@@ -35,6 +36,7 @@ export interface Report {
   patientId: string;
   patientName: string;
   testName: string;
+  testCode?: string;
   testCategory: TestCategory;
   status: ReportStatus;
   collectionDate: string;
@@ -72,10 +74,28 @@ export type TestCategory =
 
 export interface TestType {
   id: TestCategory;
+  code?: string;
+  category?: string;
+  subcategory?: string;
   name: string;
   description: string;
+  sampleType?: string;
+  sampleContainer?: string;
+  sampleVolume?: string;
+  collectionInstructions?: string;
+  preparationInstructions?: string;
   parameters: number;
   price: number;
+  discount?: number;
+  durationMinutes?: number;
+  referenceRanges?: Array<{ parameterName: string; gender: "all" | "male" | "female"; minAge?: number; maxAge?: number; low?: number; high?: number; criticalLow?: number; criticalHigh?: number; unit?: string; text?: string }>;
+  criticalLow?: number;
+  criticalHigh?: number;
+  methodology?: string;
+  department?: string;
+  status?: "active" | "inactive";
+  isPackage?: boolean;
+  packageTestCodes?: string[];
   icon: string;
   color: string;
   bgColor: string;
@@ -91,6 +111,7 @@ export interface Appointment {
   phone: string;
   email?: string;
   testType: string;
+  testCode?: string;
   collectionType: CollectionType;
   preferredDate: string;
   preferredTime: string;

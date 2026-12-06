@@ -475,11 +475,11 @@ function AddDoctors() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="w-full">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <div className="flex items-start justify-between mb-8 gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Medical Staff</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Medical Staff</h1>
             <p className="text-sm text-slate-500 mt-1">
               {isLoading
                 ? "Loading doctors…"

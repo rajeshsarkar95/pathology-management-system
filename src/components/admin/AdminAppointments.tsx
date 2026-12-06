@@ -105,7 +105,7 @@ export default function AdminAppointments() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-1" style={{ fontFamily: "DM Serif Display, serif" }}>
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
             Appointments
           </h1>
           <p className="text-slate-400 text-sm">Manage lab and home collection bookings</p>

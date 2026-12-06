@@ -9,24 +9,27 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["DM Sans", "sans-serif"],
-        serif: ["DM Serif Display", "serif"],
+        sans: ["var(--font-dm-sans)", "ui-sans-serif", "system-ui"],
+        serif: ["var(--font-dm-serif)", "ui-serif", "Georgia"],
       },
       colors: {
         blue: {
-          50: "#EBF3FF",
-          100: "#DBEAFE",
-          500: "#3B82F6",
-          600: "#0A5EC0",
-          700: "#0952A8",
-          800: "#063E80",
-          900: "#03357A",
+          50: "#EEF2FF",
+          100: "#E0E7FF",
+          200: "#C7D2FE",
+          300: "#A5B4FC",
+          400: "#818CF8",
+          500: "#6366F1",
+          600: "#4F46E5",
+          700: "#4338CA",
+          800: "#3730A3",
+          900: "#312E81",
         },
         red: {
-          50: "#FFF0F1",
+          50: "#FEF2F2",
           100: "#FEE2E2",
           500: "#EF4444",
-          600: "#C8293A",
+          600: "#DC2626",
           700: "#B91C1C",
         },
         teal: {
@@ -59,8 +62,8 @@ const config: Config = {
       },
       boxShadow: {
         card: "0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)",
-        "card-hover": "0 10px 30px rgba(10,94,192,0.12)",
-        hero: "0 25px 60px rgba(0,0,0,0.25)",
+        "card-hover": "0 18px 40px rgba(30,41,59,0.12)",
+        hero: "0 28px 70px rgba(30,41,59,0.22)",
       },
     },
   },

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Appointment } from "@/lib/models/Appointment";
 import { requireAuth } from "@/lib/auth";
+import { getDb } from "@/lib/mongodb";
 
 export const dynamic = "force-dynamic";
 
@@ -13,15 +14,26 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, message: "Invalid request body" }, { status: 400 });
     }
     const { patientName, phone, preferredDate } = body;
-    if (!patientName || !phone || !preferredDate) {
+    if (!patientName || !phone || !preferredDate || !body.testType) {
       return NextResponse.json(
-        { success: false, message: "Name, phone and date are required" },
+        { success: false, message: "Name, phone, test and date are required" },
         { status: 400 }
       );
     }
+    const testCode = typeof body.testCode === "string" ? body.testCode.trim().toUpperCase() : "";
+    const catalogTest = testCode
+      ? await (await getDb()).collection("tests").findOne({ code: testCode, status: "active" })
+      : null;
+    if (testCode && !catalogTest) {
+      return NextResponse.json({ success: false, message: "Selected test is unavailable" }, { status: 400 });
+    }
     const appointment = await Appointment.create({
       ...body,
-      amount: typeof body.amount === "number" ? body.amount : 650,
+      testType: catalogTest?.name || body.testType,
+      testCode: catalogTest?.code || undefined,
+      amount: catalogTest
+        ? Math.round(Number(catalogTest.price) * (1 - Number(catalogTest.discount || 0) / 100))
+        : typeof body.amount === "number" ? body.amount : 650,
     });
     return NextResponse.json({ success: true, data: appointment }, { status: 201 });
   } catch (error) {

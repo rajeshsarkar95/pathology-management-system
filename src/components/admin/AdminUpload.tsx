@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Upload, FileUp } from "lucide-react";
-import { TEST_CATEGORIES } from "@/lib/utils";
+import type { TestCatalogItem } from "@/lib/models/TestCatalog";
 
 interface PatientOption {
   id: string;
@@ -32,10 +32,11 @@ export default function AdminUpload() {
   const [fileName, setFileName] = useState("");
   const [patients, setPatients] = useState<PatientOption[]>([]);
   const [doctors, setDoctors] = useState<DoctorOption[]>([]);
+  const [catalogTests, setCatalogTests] = useState<TestCatalogItem[]>([]);
 
   const [patientId, setPatientId] = useState("");
   const [patientName, setPatientName] = useState("");
-  const [testName, setTestName] = useState(TEST_CATEGORIES[0]);
+  const [testCode, setTestCode] = useState("");
   const [collectionDate, setCollectionDate] = useState(new Date().toISOString().slice(0, 10));
   const [status, setStatus] = useState<"pending" | "processing" | "completed">("completed");
   const [doctor, setDoctor] = useState("Dr. A. Lalwani");
@@ -61,6 +62,18 @@ export default function AdminUpload() {
         if (j?.success && Array.isArray(j.data)) setDoctors(j.data);
       })
       .catch(() => {});
+    fetch("/api/tests")
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.success && Array.isArray(j.data)) {
+          setCatalogTests(j.data);
+          if (j.data[0]) {
+            setTestCode(j.data[0].code);
+            setAmount(String(Math.round(j.data[0].price * (1 - (j.data[0].discount || 0) / 100))));
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -73,6 +86,8 @@ export default function AdminUpload() {
     setUploading(true);
     try {
       const token = localStorage.getItem("token");
+      const selectedTest = catalogTests.find((test) => test.code === testCode);
+      if (!selectedTest) throw new Error("Choose an active test from the catalogue first");
       const numAmount = Math.max(0, Number(amount) || 0);
       const res = await fetch("/api/reports", {
         method: "POST",
@@ -83,7 +98,9 @@ export default function AdminUpload() {
         body: JSON.stringify({
           patientId: patientId.trim(),
           patientName: patientName.trim(),
-          testName,
+          testCode: selectedTest.code,
+          testName: selectedTest.name,
+          testCategory: selectedTest.category,
           collectionDate,
           status,
           doctor,
@@ -115,8 +132,7 @@ export default function AdminUpload() {
   return (
     <div>
       <h1
-        className="text-2xl font-bold text-slate-900 mb-1"
-        style={{ fontFamily: "DM Serif Display, serif" }}
+        className="mb-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl"
       >
         Upload Blood Report
       </h1>
@@ -184,12 +200,18 @@ export default function AdminUpload() {
               <div>
                 <label className="form-label">Test Type</label>
                 <select
-                  value={testName}
-                  onChange={(e) => setTestName(e.target.value)}
+                  value={testCode}
+                  required
+                  onChange={(e) => {
+                    const selected = catalogTests.find((test) => test.code === e.target.value);
+                    setTestCode(e.target.value);
+                    if (selected) setAmount(String(Math.round(selected.price * (1 - (selected.discount || 0) / 100))));
+                  }}
                   className="form-input"
                 >
-                  {TEST_CATEGORIES.map((t) => (
-                    <option key={t}>{t}</option>
+                  {catalogTests.length === 0 && <option value="">No active tests in catalogue</option>}
+                  {catalogTests.map((test) => (
+                    <option key={test.code} value={test.code}>{test.code} — {test.name} (₹{test.price})</option>
                   ))}
                 </select>
               </div>
@@ -255,12 +277,12 @@ export default function AdminUpload() {
               </div>
 
               <div>
-                <label className="form-label">Amount (INR)</label>
+                <label className="form-label">Amount (INR · catalogue price)</label>
                 <input
                   type="number"
                   min={0}
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  readOnly
                   className="form-input"
                 />
               </div>
