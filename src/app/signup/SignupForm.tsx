@@ -18,10 +18,18 @@ export default function SignupForm(){
   const onSubmit = async (data:SignupData)=>{
     setLoading(true);
     try {
+      const payload = {
+        name: data.name.trim(),
+        phone: data.phone.trim(),
+        email: data.email.trim(),
+        password: data.password,
+        ...(data.dateOfBirth ? { dateOfBirth: data.dateOfBirth } : {}),
+        ...(data.gender ? { gender: data.gender } : {}),
+      };
       const res = await fetch("/api/auth/register",{
         method: "POST",
         headers: { "Content-Type" : "application/json"},
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (res.ok && json.success){
