@@ -1,6 +1,5 @@
-import mongoose, { Collection, Model } from "mongoose";
-import { model, Schema } from "mongoose";
-import { BLOOD_GROUPS, GENDERS, PatientInput } from "../validation";
+import mongoose, { Model, Schema } from "mongoose";
+import { BLOOD_GROUPS, GENDERS } from "../validation";
 import { nextSequence } from "../mongodb";
 
 export interface IPationt {

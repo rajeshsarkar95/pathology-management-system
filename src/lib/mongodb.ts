@@ -1,17 +1,17 @@
 import { MongoClient, Db } from "mongodb";
 
-declare global {
-  var _mongoClientPromise: Promise<MongoClient> | undefined;
-}
+const globalForMongo = globalThis as unknown as {
+  _mongoClientPromise?: Promise<MongoClient>;
+};
 function getClient(): Promise<MongoClient> {
   const uri = process.env.MONGODB_URI;
   if (!uri) throw new Error("MONGODB_URI is not set in .env.local");
-  if (!global._mongoClientPromise) {
-    global._mongoClientPromise = new MongoClient(uri).connect();
+  if (!globalForMongo._mongoClientPromise) {
+    globalForMongo._mongoClientPromise = new MongoClient(uri).connect();
 
   }
 
-  return global._mongoClientPromise;
+  return globalForMongo._mongoClientPromise;
 
 }
 

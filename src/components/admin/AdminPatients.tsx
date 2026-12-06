@@ -18,7 +18,7 @@ export default function AdminPatients() {
     p.name.toLowerCase().includes(search.toLowerCase()) ||
     p.id.toLowerCase().includes(search.toLowerCase())
   );
-
+  
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-6" style={{ fontFamily: "DM Serif Display, serif" }}>

@@ -320,11 +320,23 @@ export default function HomeSampleCollection(){
   };
 
   const handleEdit = (b: Booking) => {
-    const { id, status, createdAt, ...rest } = b;
-
     setEditing(b);
 
-    setValues(rest);
+    setValues({
+      patientId: b.patientId,
+      patientName: b.patientName,
+      phone: b.phone,
+      address: b.address,
+      city: b.city,
+      pincode: b.pincode,
+      landmark: b.landmark,
+      date: b.date,
+      slot: b.slot,
+      tests: b.tests,
+      fasting: b.fasting,
+      phlebotomist: b.phlebotomist,
+      notes: b.notes,
+    });
 
     setErrors({});
 

@@ -7,15 +7,15 @@ interface MongooseCache {
   conn: typeof mongoose | null;
   promise: Promise<typeof mongoose> | null;
 }
-declare global{
-  var mongoose: MongooseCache | undefined;
-}
-const cached: MongooseCache = global.mongoose ?? {
+const globalForMongoose = globalThis as unknown as {
+  mongoose?: MongooseCache;
+};
+const cached: MongooseCache = globalForMongoose.mongoose ?? {
   conn: null,
   promise: null,
 };
-if (!global.mongoose) {
-  global.mongoose = cached;
+if (!globalForMongoose.mongoose) {
+  globalForMongoose.mongoose = cached;
 }
 export async function connectDB(): Promise<typeof mongoose>{
   if (cached.conn) return cached.conn;

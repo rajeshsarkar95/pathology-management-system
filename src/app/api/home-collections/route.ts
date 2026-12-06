@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { Document, Filter } from "mongodb";
 import { getDb } from "../../../lib/mongodb";
 import { MAX_PER_SLOT, STATUSES, parseCollection } from "../../../lib/validation";
-import {IHomeCollection}  from "@/lib/models/HomeCollection"
 
 export const dynamic = "force-dynamic";
 

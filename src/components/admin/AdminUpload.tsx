@@ -16,7 +16,7 @@ export default function AdminUpload() {
     setUploading(false);
     toast.success("Report uploaded and patient notified!");
   };
-
+  
   return (
     <div>
       <h1

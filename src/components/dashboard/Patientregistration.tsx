@@ -205,9 +205,25 @@ export default function PatientRegistration(){
   };
 
   const handleEdit = (p: Patient) => {
-    const { id, registeredAt, ...rest } = p;
     setEditing(p);
-    setValues(rest);
+    setValues({
+      firstName: p.firstName,
+      lastName: p.lastName,
+      dob: p.dob,
+      gender: p.gender,
+      phone: p.phone,
+      email: p.email,
+      bloodGroup: p.bloodGroup,
+      address: p.address,
+      city: p.city,
+      state: p.state,
+      pincode: p.pincode,
+      referringDoctor: p.referringDoctor,
+      emergencyName: p.emergencyName,
+      emergencyPhone: p.emergencyPhone,
+      allergies: p.allergies,
+      notes: p.notes,
+    });
     setErrors({});
     window.scrollTo({top:0,behavior:"smooth"});
   };
