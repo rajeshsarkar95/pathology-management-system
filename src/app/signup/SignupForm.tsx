@@ -35,6 +35,7 @@ export default function SignupForm(){
       if (res.ok && json.success){
         localStorage.setItem("token",json.data.token);
         localStorage.setItem("user", JSON.stringify(json.data.user));
+        document.cookie = `token=${json.data.token};path=/; max-age=86400`;
         toast.success("Account created successfully!");
         router.push("/dashboard");
       } else {

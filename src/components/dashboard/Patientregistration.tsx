@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 
 type Gender = "Male" | "Female" | "Other";
 
@@ -29,7 +29,6 @@ type FormValues = Omit<Patient, "id" | "registeredAt">;
 type FormErrors = Partial<Record<keyof FormValues, string>>;
 type ChangeEv = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
 
-const STORAGE_KEY = "lms_patients";
 const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 const EMPTY_FORM: FormValues = {
@@ -51,14 +50,6 @@ const EMPTY_FORM: FormValues = {
   notes: "",
 };
 
-
-function nextPatientId(patients: Patient[]): string {
-  const max = patients.reduce((m, p) => {
-    const n = parseInt(p.id.replace("PAT-", ""), 10);
-    return Number.isNaN(n) ? m : Math.max(m, n);
-  }, 0);
-  return `PAT-${String(max + 1).padStart(6, "0")}`;
-}
 
 function calcAge(dob: string):number | null {
   if (!dob) return null;
@@ -147,26 +138,55 @@ function SectionTitle({ children }: { children: ReactNode }) {
 
 export default function PatientRegistration(){
   const [patients, setPatients] = useState<Patient[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Patient | null>(null);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
   const [query, setQuery] = useState("");
+  const [genderFilter, setGenderFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [toast, setToast] = useState("");
 
-  useEffect(() =>{
+  const fetchPatients = useCallback(async () => {
+    setLoading(true);
+    setApiError(null);
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setPatients(JSON.parse(raw) as Patient[]);
-    } catch {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: "15",
+        sortBy: "registeredAt",
+        sortOrder: "desc",
+      });
+      if (query.trim()) params.set("search", query.trim());
+      if (genderFilter !== "all") params.set("gender", genderFilter);
+
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/patients?${params.toString()}`, {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to load patients");
+      }
+      setPatients(json.data ?? []);
+      setTotal(json.meta?.total ?? (json.data?.length ?? 0));
+      setTotalPages(json.meta?.totalPages ?? 1);
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Could not load patients");
+    } finally {
+      setLoading(false);
     }
-    setHydrated(true);
-  }, []);
+  }, [page, query, genderFilter]);
 
   useEffect(() => {
-    if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
-  },[patients,hydrated]);
-  
+    fetchPatients();
+  }, [fetchPatients]);
+
   useEffect(()=>{
     if (!toast) return;
     const t = setTimeout(() => setToast(""),3000);
@@ -188,20 +208,43 @@ export default function PatientRegistration(){
     setEditing(null);
   };
 
-  const handleSubmit = (e:FormEvent)=>{
+  const handleSubmit = async (e:FormEvent)=>{
     e.preventDefault();
     const found = validate(values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    if (editing) {
-      setPatients((list) => list.map((p) => (p.id === editing.id ? { ...p, ...values } : p)));
-      setToast(`Patient ${editing.id} updated`);
-    } else {
-      const id = nextPatientId(patients);
-      setPatients((list)=>[{...values,id,registeredAt: new Date().toISOString()},...list]);
-      setToast(`Patient registered with ID ${id}`);
+
+    setSaving(true);
+    setApiError(null);
+    try {
+      const token = localStorage.getItem("token");
+      const url = editing ? `/api/patients/${editing.id}` : "/api/patients";
+      const method = editing ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(values),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        if (json.fields) setErrors(json.fields);
+        throw new Error(json.message || "Failed to save patient");
+      }
+      setToast(
+        editing
+          ? `Patient ${editing.id} updated`
+          : `Patient registered with ID ${json.data?.id}`
+      );
+      resetForm();
+      fetchPatients();
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to save patient");
+    } finally {
+      setSaving(false);
     }
-    resetForm();
   };
 
   const handleEdit = (p: Patient) => {
@@ -228,25 +271,27 @@ export default function PatientRegistration(){
     window.scrollTo({top:0,behavior:"smooth"});
   };
 
-  const handleDelete = (p: Patient)=>{
+  const handleDelete = async (p: Patient)=>{
     if (!window.confirm(`Delete ${p.firstName} ${p.lastName} (${p.id})?`)) return;
-    setPatients((list) => list.filter((x) => x.id !== p.id));
-    if (editing?.id === p.id) resetForm();
-    setToast("Patient deleted");
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/patients/${p.id}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to delete patient");
+      }
+      if (editing?.id === p.id) resetForm();
+      setToast("Patient deleted");
+      fetchPatients();
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to delete patient");
+    }
   };
 
   const age = calcAge(values.dob);
-
-  const filtered = useMemo(()=>{
-    const q = query.trim().toLowerCase();
-    if (!q) return patients;
-    return patients.filter(
-      (p)=>
-        p.id.toLowerCase().includes(q) ||
-        `${p.firstName} ${p.lastName}`.toLowerCase().includes(q) ||
-        p.phone.includes(q)
-    );
-  }, [patients,query]);
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 p-6">
       <header>
@@ -309,30 +354,62 @@ export default function PatientRegistration(){
           </button>
           <button
             type="submit"
-            className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800"
+            disabled={saving}
+            className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-60"
           >
-            {editing ? "Update patient" : "Register patient"}
+            {saving ? "Saving..." : editing ? "Update patient" : "Register patient"}
           </button>
         </div>
       </form>
+      {apiError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+          <span>{apiError}</span>
+          <button type="button" onClick={fetchPatients} className="underline font-medium">Retry</button>
+        </div>
+      )}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-lg font-semibold text-slate-900">
-            Registered patients ({patients.length})
+            Registered patients ({total})
           </h2>
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by name, ID or phone…"
-            className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 sm:w-72"
-          />
+          <div className="flex flex-wrap gap-2">
+            <input
+              value={query}
+              onChange={(e) => {
+                setPage(1);
+                setQuery(e.target.value);
+              }}
+              placeholder="Search by name, ID or phone…"
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-700 focus:ring-4 focus:ring-blue-100 sm:w-64"
+            />
+            <select
+              value={genderFilter}
+              onChange={(e) => {
+                setPage(1);
+                setGenderFilter(e.target.value);
+              }}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-700"
+            >
+              <option value="all">All Genders</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <button
+              type="button"
+              onClick={fetchPatients}
+              className="rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+            >
+              Refresh
+            </button>
+          </div>
         </div>
 
-        {!hydrated ? (
-          <p className="py-8 text-center text-sm text-slate-500">Loading…</p>
-        ) : filtered.length === 0 ? (
+        {loading ? (
+          <p className="py-8 text-center text-sm text-slate-500">Loading patients from database…</p>
+        ) : patients.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">
-            {patients.length === 0 ? "No patients registered yet." : "No matching patients."}
+            No patients found in the database.
           </p>
         ) : (
           <div className="overflow-x-auto">
@@ -348,7 +425,7 @@ export default function PatientRegistration(){
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((p) => (
+                {patients.map((p) => (
                   <tr key={p.id} className="border-b border-slate-100 hover:bg-slate-50">
                     <td className="px-3 py-3 font-mono font-medium text-blue-700">{p.id}</td>
                     <td className="px-3 py-3">
@@ -372,6 +449,29 @@ export default function PatientRegistration(){
                 ))}
               </tbody>
             </table>
+            {totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                <span>Page {page} of {totalPages}</span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="rounded border border-slate-200 px-3 py-1 disabled:opacity-40"
+                  >
+                    Prev
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="rounded border border-slate-200 px-3 py-1 disabled:opacity-40"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

@@ -1,22 +1,117 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Upload, FileUp } from "lucide-react";
 import { TEST_CATEGORIES } from "@/lib/utils";
 
+interface PatientOption {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+interface DoctorOption {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  specialty: string;
+}
+
+const BRANCHES = [
+  "Dehradun Main Lab",
+  "Rajpur Road Center",
+  "Clement Town Hub",
+  "Rishikesh Diagnostics",
+  "Haridwar Collection Center",
+];
+
 export default function AdminUpload() {
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [patients, setPatients] = useState<PatientOption[]>([]);
+  const [doctors, setDoctors] = useState<DoctorOption[]>([]);
+
+  const [patientId, setPatientId] = useState("");
+  const [patientName, setPatientName] = useState("");
+  const [testName, setTestName] = useState(TEST_CATEGORIES[0]);
+  const [collectionDate, setCollectionDate] = useState(new Date().toISOString().slice(0, 10));
+  const [status, setStatus] = useState<"pending" | "processing" | "completed">("completed");
+  const [doctor, setDoctor] = useState("Dr. A. Lalwani");
+  const [branch, setBranch] = useState(BRANCHES[0]);
+  const [amount, setAmount] = useState("650");
+  const [paymentMethod, setPaymentMethod] = useState<"UPI" | "Cash" | "Card" | "Corporate">("UPI");
+  const [approved, setApproved] = useState(true);
+  const [delivered, setDelivered] = useState(false);
+  const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+    fetch("/api/patients?limit=100", { headers })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.success && Array.isArray(j.data)) setPatients(j.data);
+      })
+      .catch(() => {});
+    fetch("/api/doctors", { headers })
+      .then((r) => r.json())
+      .then((j) => {
+        if (j?.success && Array.isArray(j.data)) setDoctors(j.data);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!patientId.trim() || !patientName.trim()) {
+      toast.error("Patient ID and Patient Name are required");
+      return;
+    }
+
     setUploading(true);
-    await new Promise((r) => setTimeout(r, 1200));
-    setUploading(false);
-    toast.success("Report uploaded and patient notified!");
+    try {
+      const token = localStorage.getItem("token");
+      const numAmount = Math.max(0, Number(amount) || 0);
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          patientId: patientId.trim(),
+          patientName: patientName.trim(),
+          testName,
+          collectionDate,
+          status,
+          doctor,
+          branch,
+          amount: numAmount,
+          paidAmount: numAmount,
+          paymentMethod,
+          approved: status === "completed" && approved,
+          delivered: status === "completed" && delivered,
+          notes: notes.trim() || undefined,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to upload report");
+      }
+      toast.success(`Report ${json.data?.reportId ?? ""} saved to database!`);
+      setPatientId("");
+      setPatientName("");
+      setNotes("");
+      setFileName("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
   };
-  
+
   return (
     <div>
       <h1
@@ -27,70 +122,171 @@ export default function AdminUpload() {
       </h1>
 
       <p className="text-slate-400 text-sm mb-6">
-        Add new patient reports to the portal
+        Add new patient reports directly to the database
       </p>
 
       <form onSubmit={handleSubmit}>
         <div className="grid lg:grid-cols-2 gap-6">
-          {/* Form */}
           <div className="card p-6 space-y-4">
             <h3 className="font-semibold text-slate-800 text-sm">
-              Patient & Test Details
+              Patient &amp; Test Details
             </h3>
 
-            <div>
-              <label className="form-label">Patient ID</label>
-              <input
-                className="form-input"
-                placeholder="LP-00XXX or search by name"
-              />
+            {patients.length > 0 && (
+              <div>
+                <label className="form-label">Quick Select Patient (Optional)</label>
+                <select
+                  className="form-input"
+                  value=""
+                  onChange={(e) => {
+                    const p = patients.find((x) => x.id === e.target.value);
+                    if (p) {
+                      setPatientId(p.id);
+                      setPatientName(`${p.firstName} ${p.lastName}`.trim());
+                    }
+                  }}
+                >
+                  <option value="">Choose registered patient...</option>
+                  {patients.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.id} — {p.firstName} {p.lastName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="form-label">Patient ID *</label>
+                <input
+                  value={patientId}
+                  onChange={(e) => setPatientId(e.target.value)}
+                  required
+                  className="form-input"
+                  placeholder="LP-00XXX or PAT-000001"
+                />
+              </div>
+
+              <div>
+                <label className="form-label">Patient Name *</label>
+                <input
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
+                  required
+                  className="form-input"
+                  placeholder="Full patient name"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="form-label">Patient Name</label>
-              <input
-                className="form-input"
-                placeholder="Full patient name"
-              />
-            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="form-label">Test Type</label>
+                <select
+                  value={testName}
+                  onChange={(e) => setTestName(e.target.value)}
+                  className="form-input"
+                >
+                  {TEST_CATEGORIES.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label className="form-label">Test Type</label>
-              <select className="form-input">
-                {TEST_CATEGORIES.map((t) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
+              <div>
+                <label className="form-label">Branch</label>
+                <select
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  className="form-input"
+                >
+                  {BRANCHES.map((b) => (
+                    <option key={b}>{b}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="form-label">Collection Date</label>
-                <input type="date" className="form-input" />
+                <input
+                  type="date"
+                  value={collectionDate}
+                  onChange={(e) => setCollectionDate(e.target.value)}
+                  className="form-input"
+                />
               </div>
 
               <div>
                 <label className="form-label">Report Status</label>
-                <select className="form-input">
-                  <option>Pending</option>
-                  <option>Processing</option>
-                  <option>Completed</option>
+                <select
+                  value={status}
+                  onChange={(e) =>
+                    setStatus(e.target.value as "pending" | "processing" | "completed")
+                  }
+                  className="form-input"
+                >
+                  <option value="pending">Pending</option>
+                  <option value="processing">Processing</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="form-label">Pathologist</label>
+                <select
+                  value={doctor}
+                  onChange={(e) => setDoctor(e.target.value)}
+                  className="form-input"
+                >
+                  <option value="Dr. A. Lalwani">Dr. A. Lalwani (MD Path)</option>
+                  <option value="Dr. S. Mehra">Dr. S. Mehra (MD Path)</option>
+                  <option value="Dr. R. Kapoor">Dr. R. Kapoor (MD)</option>
+                  {doctors.map((d) => (
+                    <option key={d._id} value={`Dr. ${d.firstName} ${d.lastName}`}>
+                      Dr. {d.firstName} {d.lastName} ({d.specialty})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="form-label">Amount (INR)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="form-input"
+                />
+              </div>
+
+              <div>
+                <label className="form-label">Payment Mode</label>
+                <select
+                  value={paymentMethod}
+                  onChange={(e) =>
+                    setPaymentMethod(e.target.value as "UPI" | "Cash" | "Card" | "Corporate")
+                  }
+                  className="form-input"
+                >
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                  <option value="Corporate">Corporate</option>
                 </select>
               </div>
             </div>
 
             <div>
-              <label className="form-label">Reporting Pathologist</label>
-              <select className="form-input">
-                <option>Dr. A. Lalwani (MD Pathology)</option>
-                <option>Dr. S. Mehra (MD Path)</option>
-                <option>Dr. R. Kapoor (MD)</option>
-              </select>
-            </div>
-
-            <div>
               <label className="form-label">Notes</label>
               <textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
                 className="form-input resize-none"
                 rows={2}
                 placeholder="Any special notes..."
@@ -98,14 +294,13 @@ export default function AdminUpload() {
             </div>
           </div>
 
-          {/* Upload + Notify */}
           <div className="space-y-4">
             <div className="card p-6">
               <h3 className="font-semibold text-slate-800 text-sm mb-4">
-                Upload PDF Report
+                Attach PDF Report (Optional)
               </h3>
 
-              <div
+              <label
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragging(true);
@@ -114,15 +309,30 @@ export default function AdminUpload() {
                 onDrop={(e) => {
                   e.preventDefault();
                   setDragging(false);
-                  toast.success("File received!");
+                  const f = e.dataTransfer.files[0];
+                  if (f) {
+                    setFileName(f.name);
+                    toast.success(`Selected ${f.name}`);
+                  }
                 }}
-                onClick={() => toast.success("File browser opened...")}
-                className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
+                className={`block border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-all ${
                   dragging
                     ? "border-blue-400 bg-blue-50"
                     : "border-slate-200 hover:border-blue-300 hover:bg-blue-50/50"
                 }`}
               >
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      setFileName(f.name);
+                      toast.success(`Selected ${f.name}`);
+                    }
+                  }}
+                />
                 <FileUp
                   className={`w-10 h-10 mx-auto mb-3 ${
                     dragging ? "text-blue-500" : "text-slate-300"
@@ -130,47 +340,37 @@ export default function AdminUpload() {
                 />
 
                 <p className="font-medium text-slate-700 text-sm mb-1">
-                  Drop PDF here or click to browse
+                  {fileName || "Drop PDF here or click to browse"}
                 </p>
 
-                <p className="text-slate-400 text-xs">
-                  PDF files up to 10MB
-                </p>
-              </div>
+                <p className="text-slate-400 text-xs">PDF files up to 10MB</p>
+              </label>
             </div>
 
             <div className="card p-6">
               <h3 className="font-semibold text-slate-800 text-sm mb-4">
-                Notify Patient
+                Workflow &amp; Dispatch
               </h3>
 
               <div className="space-y-2.5">
-                {[
-                  {
-                    label: "Send SMS notification",
-                    defaultChecked: true,
-                  },
-                  {
-                    label: "Send Email with PDF",
-                    defaultChecked: true,
-                  },
-                  {
-                    label: "Send WhatsApp message",
-                    defaultChecked: false,
-                  },
-                ].map(({ label, defaultChecked }) => (
-                  <label
-                    key={label}
-                    className="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      defaultChecked={defaultChecked}
-                      className="rounded"
-                    />
-                    {label}
-                  </label>
-                ))}
+                <label className="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={approved}
+                    onChange={(e) => setApproved(e.target.checked)}
+                    className="rounded"
+                  />
+                  Mark as Pathologist Approved (when Completed)
+                </label>
+                <label className="flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={delivered}
+                    onChange={(e) => setDelivered(e.target.checked)}
+                    className="rounded"
+                  />
+                  Mark as Delivered to Patient
+                </label>
               </div>
             </div>
 
@@ -180,9 +380,7 @@ export default function AdminUpload() {
               className="btn-primary w-full py-3 text-sm rounded-xl flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <Upload className="w-4 h-4" />
-              {uploading
-                ? "Uploading..."
-                : "Upload Report & Notify Patient"}
+              {uploading ? "Saving Report..." : "Save Report to Database"}
             </button>
           </div>
         </div>

@@ -338,7 +338,11 @@ function AddDoctors() {
     setIsLoading(true);
     setApiError(null);
     try {
-      const res = await fetch(API_URL);
+      const token = localStorage.getItem("token");
+      const res = await fetch(API_URL, {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
       const json: ApiResponse<Doctor[]> = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(json.message ?? `Failed to load doctors (${res.status})`);
@@ -360,9 +364,13 @@ function AddDoctors() {
     setIsSaving(true);
     setApiError(null);
     try {
+      const token = localStorage.getItem("token");
       const res = await fetch(API_URL,{
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(data),
       });
       const json: ApiResponse<Doctor> = await res.json();
@@ -384,7 +392,11 @@ function AddDoctors() {
     setDeletingId(id);
     setApiError(null);
     try {
-      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
       const json: ApiResponse<unknown> = await res.json().catch(() => ({ success: res.ok, data: null }));
       if (!res.ok || json.success === false) {
         throw new Error(json.message ?? `Failed to remove doctor (${res.status})`);

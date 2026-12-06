@@ -1,5 +1,5 @@
 "use client";
-import { ChangeEvent, FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 
 type Status = "Scheduled" | "On the way" | "Collected" | "Cancelled";
 
@@ -36,8 +36,6 @@ interface RegisteredPatient {
   pincode: string;
 }
 
-const STORAGE_KEY = "lms_home_collections";
-const PATIENTS_KEY = "lms_patients";
 const MAX_PER_SLOT = 3; 
 
 const SLOTS = [
@@ -102,14 +100,6 @@ function formatDate(date: string): string {
     month: "short",
     year: "numeric",
   });
-}
-
-function nextBookingId(bookings: Booking[]): string {
-  const max = bookings.reduce((m, b) => {
-    const n = parseInt(b.id.replace("HSC-", ""), 10);
-    return Number.isNaN(n) ? m : Math.max(m, n);
-  }, 0);
-  return `HSC-${String(max + 1).padStart(6,"0")}`;
 }
 
 function validate(v: FormValues, today: string): FormErrors {
@@ -199,7 +189,9 @@ function StatCard({ label, value, tone }: { label: string; value: number; tone: 
 export default function HomeSampleCollection(){
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [registered, setRegistered] = useState<RegisteredPatient[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
   const [today, setToday] = useState("");
   const [editing, setEditing] = useState<Booking | null>(null);
   const [values, setValues] = useState<FormValues>(EMPTY_FORM);
@@ -207,23 +199,53 @@ export default function HomeSampleCollection(){
   const [query, setQuery] = useState("");
   const [filterDate, setFilterDate] = useState("");
   const [filterStatus, setFilterStatus] = useState<"All" | Status>("All");
+  const [stats, setStats] = useState({ today: 0, scheduled: 0, onTheWay: 0, collected: 0 });
   const [toast, setToast] = useState("");
+
+  const fetchBookings = useCallback(async () => {
+    setLoading(true);
+    setApiError(null);
+    try {
+      const params = new URLSearchParams({ limit: "100" });
+      if (query.trim()) params.set("search", query.trim());
+      if (filterDate) params.set("date", filterDate);
+      if (filterStatus !== "All") params.set("status", filterStatus);
+
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/home-collections?${params.toString()}`, {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to load collections");
+      }
+      setBookings(json.data ?? []);
+      if (json.meta?.stats) setStats(json.meta.stats);
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Could not load home collections");
+    } finally {
+      setLoading(false);
+    }
+  }, [query, filterDate, filterStatus]);
 
   useEffect(() => {
     setToday(toDateInput(new Date()));
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setBookings(JSON.parse(raw) as Booking[]);
-      const pts = localStorage.getItem(PATIENTS_KEY);
-      if (pts) setRegistered(JSON.parse(pts) as RegisteredPatient[]);
-    } catch {
-    }
-    setHydrated(true);
+    const token = localStorage.getItem("token");
+    fetch("/api/patients?limit=100", {
+      cache: "no-store",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.success && Array.isArray(json.data)) setRegistered(json.data);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-  }, [bookings, hydrated]);
+    fetchBookings();
+  }, [fetchBookings]);
 
   useEffect(() => {
     if (!toast) return;
@@ -291,32 +313,44 @@ export default function HomeSampleCollection(){
     setEditing(null);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const found = validate(values, today);
     if (!found.slot && slotFull(values.slot)) found.slot = "This slot is full, pick another";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    if (editing){
-      setBookings((list) => list.map((b) => (b.id === editing.id ? { ...b, ...values } : b)));
-      setToast(`Booking ${editing.id} updated`);
-
-    } else {
-      const id = nextBookingId(bookings);
-
-      setBookings((list) => [
-
-        { ...values, id, status: "Scheduled", createdAt: new Date().toISOString()},
-        ...list,
-
-      ]);
-
-      setToast(`Collection scheduled: ${id}`);
+    setSaving(true);
+    setApiError(null);
+    try {
+      const token = localStorage.getItem("token");
+      const url = editing ? `/api/home-collections/${editing.id}` : "/api/home-collections";
+      const method = editing ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(values),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        if (json.fields) setErrors(json.fields);
+        throw new Error(json.message || "Failed to save booking");
+      }
+      setToast(
+        editing
+          ? `Booking ${editing.id} updated`
+          : `Collection scheduled: ${json.data?.id}`
+      );
+      resetForm();
+      fetchBookings();
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to save booking");
+    } finally {
+      setSaving(false);
     }
-
-    resetForm();
-
   };
 
   const handleEdit = (b: Booking) => {
@@ -345,53 +379,71 @@ export default function HomeSampleCollection(){
 
   /* ---------- status actions ---------- */
 
-  const setStatus = (b: Booking, status: Status) => {
-
-    setBookings((list) => list.map((x) => (x.id === b.id ? { ...x, status } : x)));
-
-    setToast(`${b.id} marked as ${status}`);
-
-    if (editing?.id === b.id) resetForm();
-
+  const setStatus = async (b: Booking, status: Status) => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/home-collections/${b.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to update status");
+      }
+      setToast(`${b.id} marked as ${status}`);
+      if (editing?.id === b.id) resetForm();
+      fetchBookings();
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to update status");
+    }
   };
 
-  const assign = (b: Booking, phlebotomist: string) => {
-    setBookings((list) => list.map((x) => (x.id === b.id ? { ...x, phlebotomist } : x)));
+  const assign = async (b: Booking, phlebotomist: string) => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/home-collections/${b.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ phlebotomist }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to assign phlebotomist");
+      }
+      setBookings((list) => list.map((x) => (x.id === b.id ? { ...x, phlebotomist } : x)));
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to assign phlebotomist");
+    }
   };
 
-  const handleDelete = (b: Booking) => {
+  const handleDelete = async (b: Booking) => {
     if (!window.confirm(`Delete booking ${b.id} for ${b.patientName}?`)) return;
-    setBookings((list) => list.filter((x) => x.id !== b.id));
-    if (editing?.id === b.id) resetForm();
-    setToast("Booking deleted");
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`/api/home-collections/${b.id}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to delete booking");
+      }
+      if (editing?.id === b.id) resetForm();
+      setToast("Booking deleted");
+      fetchBookings();
+    } catch (err) {
+      setApiError(err instanceof Error ? err.message : "Failed to delete booking");
+    }
   };
 
-  /* ---------- derived ---------- */
-  const stats = useMemo(
-    () => ({
-      today: bookings.filter((b) => b.date === today && b.status !== "Cancelled").length,
-      scheduled: bookings.filter((b) => b.status === "Scheduled").length,
-      onTheWay: bookings.filter((b) => b.status === "On the way").length,
-      collected: bookings.filter((b) => b.status === "Collected").length,
-    }),
-    [bookings, today]
-  );
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return bookings
-      .filter((b) => (filterStatus === "All" ? true : b.status === filterStatus))
-      .filter((b) => (filterDate ? b.date === filterDate : true))
-      .filter(
-        (b) =>
-          !q ||
-          b.id.toLowerCase().includes(q) ||
-          b.patientName.toLowerCase().includes(q) ||
-          b.phone.includes(q) ||
-          b.pincode.includes(q)
-      )
-      .sort((a, b) => (a.date + a.slot).localeCompare(b.date + b.slot));
-  }, [bookings, query, filterDate, filterStatus]);
+  const filtered = bookings;
 
   /* ---------- render ---------- */
   return (
@@ -518,12 +570,20 @@ export default function HomeSampleCollection(){
           </button>
           <button
             type="submit"
-            className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800"
+            disabled={saving}
+            className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-800 disabled:opacity-60"
           >
-            {editing ? "Update booking" : "Schedule collection"}
+            {saving ? "Saving..." : editing ? "Update booking" : "Schedule collection"}
           </button>
         </div>
       </form>
+
+      {apiError && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+          <span>{apiError}</span>
+          <button type="button" onClick={fetchBookings} className="underline font-medium">Retry</button>
+        </div>
+      )}
 
       {/* ------------------------- List ------------------------- */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -572,8 +632,8 @@ export default function HomeSampleCollection(){
           </div>
         </div>
 
-        {!hydrated ? (
-          <p className="py-8 text-center text-sm text-slate-500">Loading…</p>
+        {loading ? (
+          <p className="py-8 text-center text-sm text-slate-500">Loading schedule from database…</p>
         ) : filtered.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">
             {bookings.length === 0 ? "No collections scheduled yet." : "No matching bookings."}

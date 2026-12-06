@@ -22,24 +22,32 @@ export function useAuth(requireRole?:"patient" | "admin"){
     const storedUser = localStorage.getItem("user");
     const storedToken = localStorage.getItem("token");
     if (!storedUser || !storedToken){
+      document.cookie = "token=; path=/; max-age=0";
       router.push("/login");
       return;
     }
-    
-    const parsedUser:AuthUser = JSON.parse(storedUser);
-    if (requireRole && parsedUser.role !== requireRole){
-      router.push(parsedUser.role === "admin" ? "/admin" : "/dashboard");
-      return;
-    }
+    try {
+      const parsedUser:AuthUser = JSON.parse(storedUser);
+      if (requireRole && parsedUser.role !== requireRole){
+        router.push(parsedUser.role === "admin" ? "/admin" : "/dashboard");
+        return;
+      }
 
-    setUser(parsedUser);
-    setToken(storedToken);
-    setLoading(false);
+      setUser(parsedUser);
+      setToken(storedToken);
+      setLoading(false);
+    } catch {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      document.cookie = "token=; path=/; max-age=0";
+      router.push("/login");
+    }
   }, [router, requireRole]);
 
   const logout = ()=>{
     localStorage.removeItem("user");
     localStorage.removeItem("token");
+    document.cookie = "token=; path=/; max-age=0";
     router.push("/");
   };
 

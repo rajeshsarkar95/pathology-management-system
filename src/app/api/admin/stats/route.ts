@@ -3,30 +3,40 @@ import { connectDB } from "@/lib/db";
 import { Report } from "@/lib/models/Report";
 import { User } from "@/lib/models/User";
 import { Appointment } from "@/lib/models/Appointment";
-import { verifyToken,extractTokenFromHeader} from "@/lib/auth";
+import { requireAuth } from "@/lib/auth";
 
-export async function GET(req:NextRequest){
+export const dynamic = "force-dynamic";
+
+export async function GET(req: NextRequest) {
+  const auth = requireAuth(req, ["admin"]);
+  if (auth.error) return auth.error;
+
   try {
-    const token = extractTokenFromHeader(req.headers.get("authorization"));
-    if (!token) return NextResponse.json({success:false,message:"Unauthorized"},{status:401});
-    const payload = verifyToken(token);
-    if (payload.role !== "admin"){
-      return NextResponse.json({success:false,message:"Admin access required"},{status:403});
-    }
     await connectDB();
-    const today = new Date().toISOString().split("T")[0];
-    const [totalPatients,totalReports,pendingReports,todayAppointments] = await Promise.all([
-      User.countDocuments({role:"patient"}),
-      Report.countDocuments(),
-      Report.countDocuments({status:{$in:["pending","processing"]}}),
-      Appointment.countDocuments({preferredDate:today}),
-    ]);
+    const now = new Date();
+    const today = now.toISOString().split("T")[0];
+    const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+    const [totalPatients, totalReports, pendingReports, todayAppointments, reportsThisMonth] =
+      await Promise.all([
+        User.countDocuments({ role: "patient" }),
+        Report.countDocuments(),
+        Report.countDocuments({ status: { $in: ["pending", "processing"] } }),
+        Appointment.countDocuments({ preferredDate: today }),
+        Report.countDocuments({ createdAt: { $gte: monthStart } }),
+      ]);
 
     return NextResponse.json({
-      success:true,
-      data: {totalPatients,totalReports,pendingReports,todayAppointments},
+      success: true,
+      data: {
+        totalPatients,
+        totalReports,
+        pendingReports,
+        todayAppointments,
+        reportsThisMonth,
+      },
     });
   } catch {
-    return NextResponse.json({success:false,message:"Server error"},{status:500});
+    return NextResponse.json({ success: false, message: "Server error" }, { status: 500 });
   }
 }

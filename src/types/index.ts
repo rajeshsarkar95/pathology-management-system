@@ -43,6 +43,18 @@ export interface Report {
   parameters?: ReportParameter[];
   pdfUrl?: string;
   notes?: string;
+  branch?: string;
+  amount?: number;
+  paidAmount?: number;
+  paymentStatus?: "paid" | "partial" | "pending";
+  paymentMethod?: "UPI" | "Cash" | "Card" | "Corporate";
+  approved?: boolean;
+  approvedBy?: string;
+  approvedAt?: string;
+  delivered?: boolean;
+  deliveredAt?: string;
+  rejected?: boolean;
+  rejectionReason?: string;
   createdAt: string;
 }
 
