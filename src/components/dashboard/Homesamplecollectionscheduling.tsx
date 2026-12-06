@@ -210,7 +210,6 @@ export default function HomeSampleCollection(){
       if (query.trim()) params.set("search", query.trim());
       if (filterDate) params.set("date", filterDate);
       if (filterStatus !== "All") params.set("status", filterStatus);
-
       const token = localStorage.getItem("token");
       const res = await fetch(`/api/home-collections?${params.toString()}`, {
         cache: "no-store",
@@ -525,7 +524,6 @@ export default function HomeSampleCollection(){
             ))}
           </Field>
         </div>
-
         <SectionTitle>Tests</SectionTitle>
         <div
           className={`grid grid-cols-1 gap-2 rounded-lg border p-4 sm:grid-cols-2 lg:grid-cols-3 ${

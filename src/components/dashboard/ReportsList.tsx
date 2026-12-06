@@ -6,12 +6,16 @@ import type { Report } from "@/types";
 import ReportModal from "./ReportModal";
 import toast from "react-hot-toast";
 
-export default function ReportsList() {
+interface ReportsListProps {
+  initialStatus?: "all" | "completed" | "processing" | "pending";
+}
+
+export default function ReportsList({ initialStatus = "all" }: ReportsListProps) {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterStatus, setFilterStatus] = useState<string>(initialStatus);
   const [sortBy, setSortBy] = useState("createdAt");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
@@ -54,6 +58,11 @@ export default function ReportsList() {
   useEffect(() => {
     fetchReports();
   }, [fetchReports]);
+
+  useEffect(() => {
+    setFilterStatus(initialStatus);
+    setPage(1);
+  }, [initialStatus]);
 
   const handleDownloadSummary = (r: Report) => {
     const lines = [

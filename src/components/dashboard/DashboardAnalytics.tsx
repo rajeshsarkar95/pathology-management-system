@@ -67,6 +67,7 @@ interface DashboardAnalyticsProps {
   userName?: string;
   mode?: "dashboard" | "admin";
   onNavigate?: (target: QuickActionTarget) => void;
+  branchFilter?: string;
 }
 
 type DatePreset = "today" | "week" | "month" | "year" | "custom";
@@ -129,12 +130,13 @@ export default function DashboardAnalytics({
   userName = "Admin",
   mode = "dashboard",
   onNavigate,
+  branchFilter,
 }: DashboardAnalyticsProps) {
   const initialRange = useMemo(() => getPresetDates("month"), []);
   const [preset, setPreset] = useState<DatePreset>("month");
   const [fromDate, setFromDate] = useState(initialRange.from);
   const [toDate, setToDate] = useState(initialRange.to);
-  const [branch, setBranch] = useState("all");
+  const [branch, setBranch] = useState(branchFilter ?? "all");
   const [data, setData] = useState<DashboardAnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +151,10 @@ export default function DashboardAnalytics({
   const [expAmount, setExpAmount] = useState("");
   const [expBranch, setExpBranch] = useState("Dehradun Main Lab");
   const [expSaving, setExpSaving] = useState(false);
+
+  useEffect(() => {
+    if (branchFilter !== undefined) setBranch(branchFilter);
+  }, [branchFilter]);
 
   const fetchAnalytics = useCallback(async (from: string, to: string, selectedBranch: string) => {
     setLoading(true);

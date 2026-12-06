@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Search, RefreshCw, AlertTriangle, Trash2 } from "lucide-react";
+import { Search, RefreshCw, AlertTriangle, Trash2, Plus, X } from "lucide-react";
 import type { Appointment } from "@/types";
 
 const STATUS_BADGES: Record<Appointment["status"], string> = {
@@ -20,6 +20,9 @@ export default function AdminAppointments() {
   const [dateFilter, setDateFilter] = useState("");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newAppointment, setNewAppointment] = useState({ patientName: "", phone: "", testType: "", collectionType: "home", preferredDate: "", preferredTime: "", address: "", notes: "" });
 
   const fetchAppointments = useCallback(async () => {
     setLoading(true);
@@ -101,6 +104,34 @@ export default function AdminAppointments() {
     }
   };
 
+  const createAppointment = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!/^[6-9]\d{9}$/.test(newAppointment.phone.trim())) {
+      toast.error("Enter a valid 10-digit mobile number");
+      return;
+    }
+    setCreating(true);
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(newAppointment),
+      });
+      const json = await response.json();
+      if (!response.ok || !json.success) throw new Error(json.message || "Could not create appointment");
+      toast.success("Appointment created");
+      setCreateOpen(false);
+      setNewAppointment({ patientName: "", phone: "", testType: "", collectionType: "home", preferredDate: "", preferredTime: "", address: "", notes: "" });
+      setPage(1);
+      await fetchAppointments();
+    } catch (createError) {
+      toast.error(createError instanceof Error ? createError.message : "Could not create appointment");
+    } finally {
+      setCreating(false);
+    }
+  };
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -112,6 +143,7 @@ export default function AdminAppointments() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setCreateOpen(true)} className="btn-primary h-9 px-3 py-2 text-xs"><Plus className="h-4 w-4" />New appointment</button>
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
             <input
@@ -170,6 +202,8 @@ export default function AdminAppointments() {
           </button>
         </div>
       )}
+
+      {createOpen && <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/40 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget && !creating) setCreateOpen(false); }}><section role="dialog" aria-modal="true" aria-labelledby="new-appointment-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"><header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-6"><div><h2 id="new-appointment-title" className="font-semibold text-slate-900">Book an appointment</h2><p className="mt-0.5 text-xs text-slate-500">Create a lab visit or home collection booking.</p></div><button type="button" onClick={() => setCreateOpen(false)} disabled={creating} className="rounded-xl p-2 text-slate-500 hover:bg-slate-100" aria-label="Close appointment form"><X className="h-5 w-5" /></button></header><form onSubmit={createAppointment} className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6"><label className="text-xs font-semibold text-slate-600">Patient name<input required maxLength={200} value={newAppointment.patientName} onChange={(event) => setNewAppointment({ ...newAppointment, patientName: event.target.value })} className="form-input mt-1.5" /></label><label className="text-xs font-semibold text-slate-600">Mobile number<input required inputMode="numeric" maxLength={10} value={newAppointment.phone} onChange={(event) => setNewAppointment({ ...newAppointment, phone: event.target.value.replace(/\D/g, "").slice(0, 10) })} className="form-input mt-1.5" /></label><label className="text-xs font-semibold text-slate-600">Test<input required maxLength={160} value={newAppointment.testType} onChange={(event) => setNewAppointment({ ...newAppointment, testType: event.target.value })} placeholder="Enter test name" className="form-input mt-1.5" /></label><label className="text-xs font-semibold text-slate-600">Collection method<select required value={newAppointment.collectionType} onChange={(event) => setNewAppointment({ ...newAppointment, collectionType: event.target.value })} className="form-input mt-1.5"><option value="home">Home collection</option><option value="lab">Main lab</option><option value="lab2">Other lab</option></select></label><label className="text-xs font-semibold text-slate-600">Preferred date<input type="date" required min={new Date().toISOString().slice(0, 10)} value={newAppointment.preferredDate} onChange={(event) => setNewAppointment({ ...newAppointment, preferredDate: event.target.value })} className="form-input mt-1.5" /></label><label className="text-xs font-semibold text-slate-600">Preferred time<input type="time" required value={newAppointment.preferredTime} onChange={(event) => setNewAppointment({ ...newAppointment, preferredTime: event.target.value })} className="form-input mt-1.5" /></label><label className="text-xs font-semibold text-slate-600 sm:col-span-2">Collection address<input required={newAppointment.collectionType === "home"} maxLength={300} value={newAppointment.address} onChange={(event) => setNewAppointment({ ...newAppointment, address: event.target.value })} className="form-input mt-1.5" /></label><label className="text-xs font-semibold text-slate-600 sm:col-span-2">Notes<textarea rows={2} maxLength={1000} value={newAppointment.notes} onChange={(event) => setNewAppointment({ ...newAppointment, notes: event.target.value })} className="form-input mt-1.5" /></label><div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:col-span-2 sm:flex-row sm:justify-end"><button type="button" onClick={() => setCreateOpen(false)} disabled={creating} className="btn-outline">Cancel</button><button type="submit" disabled={creating} className="btn-primary">{creating ? "Booking..." : "Create appointment"}</button></div></form></section></div>}
 
       <div className="card overflow-x-auto">
         <table>

@@ -35,7 +35,7 @@ export default function Navbar() {
           : "bg-white/70 backdrop-blur-md"
       )}
     >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 no-underline">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-900/20">
             <Activity className="h-4 w-4" strokeWidth={2.25} />

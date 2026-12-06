@@ -11,9 +11,9 @@ const rows = [
 
 export default function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-slate-50 pt-16">
+    <section className="relative overflow-hidden bg-slate-50 pt-14">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.12),_transparent_55%)]" />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-16 pt-6 sm:px-6 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-sm">
             <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />

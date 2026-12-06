@@ -4,12 +4,16 @@ import { RefreshCw, AlertTriangle, Search } from "lucide-react";
 import { getStatusConfig } from "@/lib/utils";
 import type { Report } from "@/types";
 
-export default function TestHistory() {
+interface TestHistoryProps {
+  initialStatus?: "all" | "completed" | "processing" | "pending";
+}
+
+export default function TestHistory({ initialStatus = "all" }: TestHistoryProps) {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatus);
 
   const fetchHistory = useCallback(async () => {
     setLoading(true);
@@ -35,6 +39,10 @@ export default function TestHistory() {
   useEffect(() => {
     fetchHistory();
   }, [fetchHistory]);
+
+  useEffect(() => {
+    setStatusFilter(initialStatus);
+  }, [initialStatus]);
 
   const grouped = useMemo(() => {
     const q = search.trim().toLowerCase();

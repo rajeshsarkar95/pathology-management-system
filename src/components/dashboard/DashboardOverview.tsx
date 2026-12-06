@@ -2,11 +2,11 @@
 
 import DashboardAnalytics, { type QuickActionTarget } from "./DashboardAnalytics";
 
+type View = "overview" | "reports" | "history" | "Doctor" | "Patientregistration" | "HomeSampleCollection";
+
 interface Props {
   user: { name: string };
-  onNavigate: (
-    v: "overview" | "reports" | "history" | "Doctor" | "Patientregistration" | "HomeSampleCollection"
-  ) => void;
+  onNavigate: (view: View) => void;
 }
 
 export default function DashboardOverview({ user, onNavigate }: Props) {

@@ -15,9 +15,9 @@ export default function ContactPage() {
   return (
     <>
       <Navbar />
-      <div className="pt-16">
+      <div className="pt-14">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-700 px-4 py-16 text-center sm:py-20">
+        <div className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-indigo-700 px-4 pb-16 pt-6 text-center sm:pb-20 sm:pt-8">
           <p className="text-blue-400 text-xs font-semibold uppercase tracking-widest mb-3">Get in Touch</p>
           <h1 className="mb-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">Contact & Locations</h1>
           <p className="text-slate-400 text-sm">Visit us, call us, or send a message — we respond within 2 hours.</p>

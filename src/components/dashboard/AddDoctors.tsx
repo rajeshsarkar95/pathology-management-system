@@ -322,7 +322,7 @@ const ErrorBanner: React.FC<{message:string;onDismiss:()=>void}> = ({message,onD
   </div>
 );
 
-function AddDoctors() {
+function AddDoctors({ openOnStart = false }: { openOnStart?: boolean }) {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState<DoctorFormData>(EMPTY_FORM);
@@ -333,6 +333,10 @@ function AddDoctors() {
   const [isSaving, setIsSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setIsModalOpen(openOnStart);
+  }, [openOnStart]);
 
   const fetchDoctors = async () => {
     setIsLoading(true);
