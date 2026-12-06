@@ -176,8 +176,8 @@ export default function DashboardPage() {
 
       <DashboardSidebar userName={displayName} patientId={user.patientId} activeItemId={activeItemId} mobileOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} onSelect={handleSelectView} onLogout={logout} />
 
-      <main className="min-h-[calc(100vh-3.75rem)] md:ml-64">
-        <div className="sticky top-[3.75rem] z-20 hidden border-b border-slate-200/80 bg-white/90 px-6 py-3 backdrop-blur-xl md:flex md:items-center md:justify-between lg:px-8">
+      <main className="min-h-[calc(100vh-3.75rem)] md:min-h-screen md:ml-64">
+        <div className="sticky top-0 z-20 hidden border-b border-slate-200/80 bg-white/90 px-6 py-3 backdrop-blur-xl md:flex md:items-center md:justify-between lg:px-8">
           <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600">Patient portal</p><p className="mt-0.5 text-sm font-semibold text-slate-900">{findMenuItemLabel(activeItemId)}</p></div>
           <div className="flex items-center gap-3"><div className="text-right"><p className="text-xs font-semibold text-slate-800">{displayName}</p><p className="text-[11px] text-slate-500">{user.patientId || "Patient"}</p></div><div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">{initials}</div></div>
         </div>
