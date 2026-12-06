@@ -1,22 +1,23 @@
-// TrustStrip.tsx
+const partners = ["North Clinic", "River Care", "Metro Health", "Apex Labs", "Hill Medical", "City Hospital"];
+
 export default function TrustStrip() {
-  const items = [
-    { icon: "🏥", label:"NABL Accredited"},
-    { icon: "🔒", label:"HIPAA Compliant"},
-    { icon: "📋", label:"ISO 15189 Certified"},
-    { icon: "⭐", label:"4.9/5 Patient Rating"},
-    { icon: "🚀", label:"24-Hr Reports"},
-  ];
   return (
-    <div className="bg-slate-50 border-y border-slate-200 py-4">
-      <div className="max-w-6xl mx-auto px-4 flex items-center justify-center gap-6 md:gap-10 flex-wrap">
-        {items.map((i)=>(
-          <div key={i.label} className="flex items-center gap-2 text-slate-600 text-sm font-medium">
-            <span>{i.icon}</span>
-            {i.label}
-          </div>
-        ))}
+    <section className="border-y border-slate-200 bg-white py-8" aria-label="Placeholder partner logos">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+          Placeholder partners — logos not live clients
+        </p>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {partners.map((name) => (
+            <div
+              key={name}
+              className="flex h-12 items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-400"
+            >
+              {name}
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,29 +1,60 @@
+import { Home, LineChart, Lock, MessageCircle, Smartphone, Stethoscope } from "lucide-react";
+import SectionHeader from "./SectionHeader";
+
 const features = [
-  { icon: "📱", title: "Digital Reports Instantly", desc: "Receive your reports via SMS, email, and the app the moment they're validated by our pathologists." },
-  { icon: "🔒", title: "Bank-Grade Security", desc: "Your health data is encrypted end-to-end. Share reports selectively with doctors using secure links." },
-  { icon: "🏡", title: "Home Sample Collection", desc: "Book a phlebotomist visit at home. Available 6AM to 10PM, 7 days a week across the city." },
-  { icon: "📊", title: "Historical Trend Tracking", desc: "Compare your test results over time with smart trend charts and easy-to-understand interpretations." },
-  { icon: "👨‍⚕️", title: "Expert Pathologist Review", desc: "All reports are validated by NABL-certified MD pathologists before release to ensure accuracy." },
-  { icon: "💬", title: "Report Interpretation Help", desc: "Confused by your results? Chat with our lab experts for a complimentary 10-minute consult." },
+  {
+    icon: Smartphone,
+    title: "Digital reports",
+    desc: "Patients open results in the portal as soon as the lab releases them.",
+  },
+  {
+    icon: Lock,
+    title: "Signed-in access",
+    desc: "Reports sit behind the existing login, so patients use their own account.",
+  },
+  {
+    icon: Home,
+    title: "Home collection",
+    desc: "Book a visit from the landing page. The same appointment form is still here.",
+  },
+  {
+    icon: LineChart,
+    title: "Result history",
+    desc: "The portal is set up so patients can return to earlier reports over time.",
+  },
+  {
+    icon: Stethoscope,
+    title: "Pathologist review",
+    desc: "Release stays with the lab team before a report is marked complete.",
+  },
+  {
+    icon: MessageCircle,
+    title: "Clear next step",
+    desc: "Patients can book, sign in, or contact the lab without hunting through menus.",
+  },
 ];
 
 export default function FeaturesSection() {
   return (
-    <section className="py-20 px-4 bg-slate-50">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <p className="section-label">Why Choose Us</p>
-          <h2 className="section-title">Built for modern patient care</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {features.map((f) => (
-            <div key={f.title} className="bg-white border border-slate-200 rounded-2xl p-6">
-              <div className="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center text-xl mb-4">
-                {f.icon}
-              </div>
-              <h3 className="font-semibold text-slate-800 mb-2">{f.title}</h3>
-              <p className="text-slate-500 text-sm leading-relaxed">{f.desc}</p>
-            </div>
+    <section id="features" className="bg-[#f6f7f9] py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeader
+          eyebrow="Features"
+          title="Everything a patient needs after the sample is drawn"
+          description="The portal keeps booking, reports, and account access in one place — without changing how the lab already works."
+        />
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map(({ icon: Icon, title, desc }) => (
+            <article
+              key={title}
+              className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950 text-white transition-colors group-hover:bg-blue-700">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="mt-5 text-base font-semibold text-slate-900">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">{desc}</p>
+            </article>
           ))}
         </div>
       </div>

@@ -1,87 +1,94 @@
 import Link from "next/link";
-import { Activity } from "lucide-react";
+import { Activity, Instagram, Linkedin, Twitter } from "lucide-react";
 
-const footerLinks = {
-  Services: ["Blood Tests", "Home Collection", "Corporate Health", "Health Packages"],
-  Portal: [
-    { label: "Login", href: "/login" },
-    { label: "Register", href: "/signup" },
-    { label: "View Reports", href: "/dashboard" },
-    { label: "Track Order", href: "/dashboard" },
-  ],
-  Company: ["About Us", "Careers", "Privacy Policy", "Terms of Service"],
-};
+const columns = [
+  {
+    title: "Product",
+    links: [
+      { label: "Test catalogue", href: "/tests" },
+      { label: "Features", href: "/#features" },
+      { label: "Pricing", href: "/#pricing" },
+      { label: "Book a test", href: "/#booking" },
+    ],
+  },
+  {
+    title: "Portal",
+    links: [
+      { label: "Log in", href: "/login" },
+      { label: "Create account", href: "/signup" },
+      { label: "View reports", href: "/dashboard" },
+      { label: "Admin", href: "/admin" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "Contact", href: "/contact" },
+      { label: "How it works", href: "/#how-it-works" },
+      { label: "FAQ", href: "/#faq" },
+      { label: "Home", href: "/" },
+    ],
+  },
+];
+
+const socials = [
+  { icon: Twitter, label: "Twitter placeholder" },
+  { icon: Instagram, label: "Instagram placeholder" },
+  { icon: Linkedin, label: "LinkedIn placeholder" },
+];
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-900 text-slate-400 pt-14 pb-6">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-slate-800">
-          {/* Brand */}
+    <footer className="border-t border-slate-200 bg-slate-950 text-slate-400">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
-                <Activity className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-semibold text-white text-base">LAL Pathology</span>
-            </div>
-            <p className="text-sm leading-relaxed text-slate-500 mb-4">
-              NABL accredited diagnostic laboratory serving Uttarakhand since 1992.
-              Accurate reports, trusted care.
+            <Link href="/" className="inline-flex items-center gap-2.5 no-underline">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-slate-900">
+                <Activity className="h-4 w-4" />
+              </span>
+              <span className="font-semibold text-white">LAL Pathology</span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-500">
+              Diagnostic reports, home collection, and a patient portal for labs that want a calmer
+              way to deliver results.
             </p>
-            <div className="flex gap-2">
-              {["📘", "📸", "🐦", "▶️"].map((icon, i) => (
-                <div
-                  key={i}
-                  className="w-8 h-8 bg-slate-800 hover:bg-slate-700 rounded-lg flex items-center justify-center cursor-pointer transition-colors text-sm"
+            <div className="mt-5 flex gap-2">
+              {socials.map(({ icon: Icon, label }) => (
+                <span
+                  key={label}
+                  title={`${label} — not a live profile`}
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 text-slate-400"
                 >
-                  {icon}
-                </div>
+                  <Icon className="h-4 w-4" />
+                </span>
               ))}
             </div>
           </div>
 
-          {/* Services */}
-          <div>
-            <h4 className="text-white font-semibold text-sm mb-4">Services</h4>
-            {footerLinks.Services.map((s) => (
-              <span key={s} className="block text-sm text-slate-500 hover:text-slate-200 mb-2 cursor-pointer transition-colors">
-                {s}
-              </span>
-            ))}
-          </div>
-
-          {/* Portal */}
-          <div>
-            <h4 className="text-white font-semibold text-sm mb-4">Patient Portal</h4>
-            {footerLinks.Portal.map((l) => (
-              <Link key={l.href} href={l.href} className="block text-sm text-slate-500 hover:text-slate-200 mb-2 transition-colors no-underline">
-                {l.label}
-              </Link>
-            ))}
-          </div>
-
-          {/* Company */}
-          <div>
-            <h4 className="text-white font-semibold text-sm mb-4">Company</h4>
-            {footerLinks.Company.map((s) => (
-              <span key={s} className="block text-sm text-slate-500 hover:text-slate-200 mb-2 cursor-pointer transition-colors">
-                {s}
-              </span>
-            ))}
-            <Link href="/contact" className="block text-sm text-slate-500 hover:text-slate-200 mb-2 transition-colors no-underline">
-              Contact Us
-            </Link>
-          </div>
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h3 className="text-sm font-semibold text-white">{column.title}</h3>
+              <ul className="mt-4 space-y-2.5">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-slate-500 no-underline transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row justify-between items-center pt-5 gap-2">
-          <p className="text-xs text-slate-600">
-            © 2025 LAL Pathology Pvt. Ltd. All rights reserved.
-          </p>
-          <p className="text-xs text-slate-600">
-            NABL No. MC-2847 | ISO 15189:2022
-          </p>
+        <div className="mt-12 flex flex-col gap-3 border-t border-slate-800 pt-6 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} LAL Pathology. All rights reserved.</p>
+          <p>NABL No. MC-2847 · ISO 15189:2022</p>
         </div>
       </div>
     </footer>

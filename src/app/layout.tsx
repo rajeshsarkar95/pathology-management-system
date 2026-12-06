@@ -46,7 +46,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${dmSerifDisplay.variable}`}>
+    <html lang="en" className={`scroll-smooth ${dmSans.variable} ${dmSerifDisplay.variable}`}>
       <body>
         <Toaster
           position="bottom-right"

@@ -1,33 +1,35 @@
 "use client";
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import {TEST_CATEGORIES,TIME_SLOTS} from "@/lib/utils";
+import { TEST_CATEGORIES, TIME_SLOTS } from "@/lib/utils";
+import SectionHeader from "./SectionHeader";
 
 interface BookingForm {
-  patientName:string;
-  phone:string;
-  testType:string;
-  collectionType:string;
-  preferredDate:string;
-  preferredTime:string;
-  notes:string;
+  patientName: string;
+  phone: string;
+  testType: string;
+  collectionType: string;
+  preferredDate: string;
+  preferredTime: string;
+  notes: string;
 }
 
 export default function BookingSection() {
   const [loading, setLoading] = useState(false);
-  const { register,handleSubmit,reset,formState:{errors}} = useForm<BookingForm>();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<BookingForm>();
 
-  const onSubmit = async (data:BookingForm) => {
+  const onSubmit = async (data: BookingForm) => {
     setLoading(true);
     try {
-      const res = await fetch("/api/appointments",{
+      const res = await fetch("/api/appointments", {
         method: "POST",
-        headers: { "Content-Type": "application/json"},
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
       if (res.ok) {
-        toast.success("✓ Appointment confirmed! We'll call you shortly.");
+        toast.success("Appointment confirmed. We'll call you shortly.");
         reset();
       } else {
         toast.error("Failed to book. Please try again.");
@@ -40,77 +42,86 @@ export default function BookingSection() {
   };
 
   return (
-    <section id="booking" className="py-20 px-4 bg-blue-50">
-      <div className="max-w-2xl mx-auto">
-        <div className="text-center mb-8">
-          <p className="section-label">Book Appointment</p>
-          <h2 className="section-title">Schedule a Test or Home Collection</h2>
-        </div>
-        <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <section id="booking" className="bg-[#f6f7f9] py-20">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <SectionHeader
+          eyebrow="Book"
+          title="Schedule a test or a home collection"
+          description="Same booking form and the same appointment request. Choose a test, a place, and a time."
+        />
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>
-              <label className="form-label">Patient Name *</label>
+              <label className="form-label" htmlFor="patientName">Patient name</label>
               <input
+                id="patientName"
                 {...register("patientName", { required: "Name is required" })}
                 className="form-input"
                 placeholder="Full name"
               />
-              {errors.patientName && <p className="text-red-500 text-xs mt-1">{errors.patientName.message}</p>}
+              {errors.patientName && <p className="mt-1 text-xs text-red-600">{errors.patientName.message}</p>}
             </div>
             <div>
-              <label className="form-label">Phone Number *</label>
+              <label className="form-label" htmlFor="phone">Phone number</label>
               <input
+                id="phone"
                 {...register("phone", { required: "Phone is required" })}
                 className="form-input"
                 placeholder="+91 98765 43210"
               />
-              {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone.message}</p>}
+              {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
             </div>
             <div>
-              <label className="form-label">Test Required *</label>
-              <select {...register("testType", { required: true })} className="form-input">
-                {TEST_CATEGORIES.map((t) => <option key={t}>{t}</option>)}
+              <label className="form-label" htmlFor="testType">Test required</label>
+              <select id="testType" {...register("testType", { required: true })} className="form-input">
+                {TEST_CATEGORIES.map((test) => <option key={test}>{test}</option>)}
               </select>
             </div>
             <div>
-              <label className="form-label">Collection Type</label>
-              <select {...register("collectionType")} className="form-input">
-                <option value="home">Home Collection</option>
-                <option value="lab">Visit Lab — Dehradun</option>
-                <option value="lab2">Visit Lab — Rishikesh</option>
+              <label className="form-label" htmlFor="collectionType">Collection type</label>
+              <select id="collectionType" {...register("collectionType")} className="form-input">
+                <option value="home">Home collection</option>
+                <option value="lab">Visit lab — Dehradun</option>
+                <option value="lab2">Visit lab — Rishikesh</option>
               </select>
             </div>
             <div>
-              <label className="form-label">Preferred Date *</label>
+              <label className="form-label" htmlFor="preferredDate">Preferred date</label>
               <input
+                id="preferredDate"
                 type="date"
                 {...register("preferredDate", { required: "Date is required" })}
                 className="form-input"
                 min={new Date().toISOString().split("T")[0]}
               />
+              {errors.preferredDate && <p className="mt-1 text-xs text-red-600">{errors.preferredDate.message}</p>}
             </div>
             <div>
-              <label className="form-label">Preferred Time</label>
-              <select {...register("preferredTime")} className="form-input">
-                {TIME_SLOTS.map((t) => <option key={t}>{t}</option>)}
+              <label className="form-label" htmlFor="preferredTime">Preferred time</label>
+              <select id="preferredTime" {...register("preferredTime")} className="form-input">
+                {TIME_SLOTS.map((slot) => <option key={slot}>{slot}</option>)}
               </select>
             </div>
             <div className="sm:col-span-2">
-              <label className="form-label">Notes / Address (for home collection)</label>
+              <label className="form-label" htmlFor="notes">Notes or address</label>
               <textarea
+                id="notes"
                 {...register("notes")}
                 className="form-input resize-none"
-                rows={2}
-                placeholder="Your full address or any special instructions..."
+                rows={3}
+                placeholder="Full address for home collection, or any note for the lab"
               />
             </div>
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary w-full mt-5 py-3 text-sm rounded-xl disabled:opacity-60"
+            className="mt-6 w-full rounded-xl bg-slate-950 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
           >
-            {loading ? "Booking..." : "Confirm Appointment →"}
+            {loading ? "Booking…" : "Confirm appointment"}
           </button>
         </form>
       </div>
