@@ -8,17 +8,16 @@ const APPOINTMENTS = [
   { name: "Suresh Rawat", test: "Full Body",       time: "8:30 AM",  type: "lab",  status: "completed"  as ReportStatus },
   { name: "Kavita Negi",  test: "Diabetes Panel",  time: "10:00 AM", type: "home", status: "processing" as ReportStatus },
   { name: "Rajan Sharma", test: "Lipid Profile",   time: "11:30 AM", type: "lab",  status: "pending"    as ReportStatus },
-  { name: "Anita Singh",  test: "KFT",             time: "2:00 PM",  type: "home", status: "pending"    as ReportStatus },
+  { name: "Anita Singh",  test: "KFT",             time: "2:00 PM",  type: "home", status: "pending" as ReportStatus},
 ];
 
-export default function AdminAppointments() {
+export default function AdminAppointments(){
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-900 mb-1" style={{ fontFamily: "DM Serif Display, serif" }}>
         Appointments
       </h1>
       <p className="text-slate-400 text-sm mb-6">Today&apos;s schedule — 2 June 2025</p>
-
       <div className="card">
         <table>
           <thead>
