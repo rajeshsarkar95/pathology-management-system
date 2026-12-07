@@ -30,7 +30,6 @@ const columns = [
     ],
   },
 ];
-
 const socials = [
   { icon: Twitter, label: "Twitter placeholder" },
   { icon: Instagram, label: "Instagram placeholder" },

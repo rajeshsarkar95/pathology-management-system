@@ -7,7 +7,7 @@ export default function CtaSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-indigo-800 to-indigo-950 px-6 py-14 text-center text-white shadow-xl shadow-indigo-900/15 sm:px-12">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-300">Start today</p>
-          <h2 className="mx-auto mt-3 max-w-2xl text-3xl sm:text-4xl" style={{ fontFamily: "DM Serif Display, serif" }}>
+          <h2 className="mx-auto mt-3 max-w-2xl text-3xl sm:text-4xl" style={{ fontFamily: "var(--font-dm-serif), serif" }}>
             Book the test, then read the report in the same product.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">

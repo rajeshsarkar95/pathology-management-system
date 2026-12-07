@@ -11,7 +11,7 @@ export default function StatsSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="rounded-3xl bg-gradient-to-br from-indigo-800 to-indigo-950 px-6 py-10 text-white shadow-xl shadow-indigo-950/10 sm:px-10">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <h2 className="text-2xl sm:text-3xl" style={{ fontFamily: "DM Serif Display, serif" }}>
+            <h2 className="text-2xl sm:text-3xl" style={{ fontFamily: "var(--font-dm-serif), serif" }}>
               Numbers from the current site copy
             </h2>
             <p className="max-w-sm text-xs leading-relaxed text-slate-400">

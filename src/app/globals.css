@@ -4,6 +4,8 @@
 
 :root {
   color-scheme: light;
+  --font-dm-sans: Arial;
+  --font-dm-serif: Georgia;
   --brand: #4f46e5;
   --brand-dark: #3730a3;
   --brand-soft: #eef2ff;

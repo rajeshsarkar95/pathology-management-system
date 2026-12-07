@@ -15,7 +15,7 @@ import Patientregistration from "@/components/dashboard/Patientregistration";
 import HomeSampleCollection from "@/components/dashboard/Homesamplecollectionscheduling";
 import DashboardSidebar from "@/components/dashboard/sidebar/DashboardSidebar";
 import { DASHBOARD_NAVIGATION } from "@/components/dashboard/sidebar/config";
-import type { DashboardView } from "@/components/dashboard/sidebar/types";
+import type { DashboardMenuItem, DashboardView } from "@/components/dashboard/sidebar/types";
 
 interface DashboardUser {
   name: string;
@@ -24,7 +24,7 @@ interface DashboardUser {
 }
 
 function findMenuItemLabel(itemId: string): string {
-  const find = (items: typeof DASHBOARD_NAVIGATION): string | undefined => {
+  const find = (items: DashboardMenuItem[]): string | undefined => {
     for (const item of items) {
       if (item.id === itemId) return item.label;
       const child = item.children && find(item.children);

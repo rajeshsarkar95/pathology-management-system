@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Upload, FileUp } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import type { TestCatalogItem } from "@/lib/models/TestCatalog";
 
 interface PatientOption {
   id: string;
   firstName: string;
   lastName: string;
+  allergies?: string;
+  allergyRecords?: Array<{ name: string; severity: string }>;
 }
 
 interface DoctorOption {
@@ -31,6 +34,7 @@ export default function AdminUpload() {
   const [uploading, setUploading] = useState(false);
   const [fileName, setFileName] = useState("");
   const [patients, setPatients] = useState<PatientOption[]>([]);
+  const [selectedPatient, setSelectedPatient] = useState<PatientOption | null>(null);
   const [doctors, setDoctors] = useState<DoctorOption[]>([]);
   const [catalogTests, setCatalogTests] = useState<TestCatalogItem[]>([]);
 
@@ -120,6 +124,7 @@ export default function AdminUpload() {
       toast.success(`Report ${json.data?.reportId ?? ""} saved to database!`);
       setPatientId("");
       setPatientName("");
+      setSelectedPatient(null);
       setNotes("");
       setFileName("");
     } catch (err) {
@@ -159,6 +164,7 @@ export default function AdminUpload() {
                     if (p) {
                       setPatientId(p.id);
                       setPatientName(`${p.firstName} ${p.lastName}`.trim());
+                      setSelectedPatient(p);
                     }
                   }}
                 >
@@ -177,7 +183,7 @@ export default function AdminUpload() {
                 <label className="form-label">Patient ID *</label>
                 <input
                   value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
+                  onChange={(e) => { setPatientId(e.target.value); if (e.target.value !== selectedPatient?.id) setSelectedPatient(null); }}
                   required
                   className="form-input"
                   placeholder="LP-00XXX or PAT-000001"
@@ -195,6 +201,8 @@ export default function AdminUpload() {
                 />
               </div>
             </div>
+
+            {selectedPatient && (selectedPatient.allergies || selectedPatient.allergyRecords?.length) && <div role="alert" className="flex gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"><ShieldAlert className="h-4 w-4 shrink-0" /><div><p className="font-bold">Patient allergy warning</p><p className="mt-1">{[selectedPatient.allergies, ...(selectedPatient.allergyRecords || []).map((allergy) => `${allergy.name} (${allergy.severity})`)].filter(Boolean).join(" · ")}</p></div></div>}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>

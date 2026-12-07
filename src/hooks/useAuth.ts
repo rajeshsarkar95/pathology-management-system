@@ -32,7 +32,6 @@ export function useAuth(requireRole?:"patient" | "admin"){
         router.push(parsedUser.role === "admin" ? "/admin" : "/dashboard");
         return;
       }
-
       setUser(parsedUser);
       setToken(storedToken);
       setLoading(false);
@@ -43,7 +42,6 @@ export function useAuth(requireRole?:"patient" | "admin"){
       router.push("/login");
     }
   }, [router, requireRole]);
-
   const logout = ()=>{
     localStorage.removeItem("user");
     localStorage.removeItem("token");

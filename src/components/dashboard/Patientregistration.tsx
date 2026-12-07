@@ -150,6 +150,7 @@ export default function PatientRegistration(){
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [toast, setToast] = useState("");
+  const [canDeletePatients, setCanDeletePatients] = useState(false);
 
   const fetchPatients = useCallback(async () => {
     setLoading(true);
@@ -186,6 +187,15 @@ export default function PatientRegistration(){
   useEffect(() => {
     fetchPatients();
   }, [fetchPatients]);
+
+  useEffect(() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "null");
+      setCanDeletePatients(user?.role === "admin");
+    } catch {
+      setCanDeletePatients(false);
+    }
+  }, []);
 
   useEffect(()=>{
     if (!toast) return;
@@ -441,9 +451,7 @@ export default function PatientRegistration(){
                       <button onClick={() => handleEdit(p)} className="px-2 py-1 text-blue-700 hover:underline">
                         Edit
                       </button>
-                      <button onClick={() => handleDelete(p)} className="px-2 py-1 text-red-600 hover:underline">
-                        Delete
-                      </button>
+                      {canDeletePatients && <button onClick={() => handleDelete(p)} className="px-2 py-1 text-red-600 hover:underline">Delete</button>}
                     </td>
                   </tr>
                 ))}

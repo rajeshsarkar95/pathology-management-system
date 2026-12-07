@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/mongodb";
 import { requireAuth } from "@/lib/auth";
 import { parsePatient } from "@/lib/validation";
+import { connectDB } from "@/lib/db";
+import { User } from "@/lib/models/User";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,9 @@ export async function GET(req: NextRequest, { params }: Ctx) {
     const patient = await db.collection("patients").findOne({ id }, { projection: { _id: 0 } });
     if (!patient) {
       return NextResponse.json({ success: false, message: "Patient not found" }, { status: 404 });
+    }
+    if (auth.payload.role !== "admin" && auth.payload.patientId !== id) {
+      return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
     return NextResponse.json({ success: true, data: patient });
   } catch (err) {
@@ -45,6 +50,16 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
     }
 
     const db = await getDb();
+    if (auth.payload.role !== "admin") {
+      if (auth.payload.patientId !== id) {
+        return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
+      }
+      await connectDB();
+      const user = await User.findById(auth.payload.userId).select("phone").lean() as unknown as { phone: string } | null;
+      if (!user || user.phone !== parsed.data.phone) {
+        return NextResponse.json({ success: false, message: "Your account mobile number cannot be changed here" }, { status: 403 });
+      }
+    }
     const patient = await db
       .collection("patients")
       .findOneAndUpdate(
@@ -67,7 +82,7 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
 }
 
 export async function DELETE(req: NextRequest, { params }: Ctx) {
-  const auth = requireAuth(req);
+  const auth = requireAuth(req, ["admin"]);
   if (auth.error) return auth.error;
 
   try {

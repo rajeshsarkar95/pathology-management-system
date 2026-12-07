@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { DASHBOARD_NAVIGATION } from "./config";
 import SidebarMenuItem from "./SidebarMenuItem";
-import type { DashboardView } from "./types";
+import type { DashboardMenuItem, DashboardView } from "./types";
 
 interface Props {
   activeItemId: string;
@@ -11,7 +11,7 @@ interface Props {
   onClose: () => void;
 }
 
-function findParentIds(items: typeof DASHBOARD_NAVIGATION, activeId: string, ancestors: string[] = []): string[] | null {
+function findParentIds(items: DashboardMenuItem[], activeId: string, ancestors: string[] = []): string[] | null {
   for (const item of items) {
     if (item.id === activeId) return ancestors;
     if (item.children) {
