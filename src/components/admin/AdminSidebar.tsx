@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type AdminView = "analytics" | "upload" | "reports" | "patients" | "appointments" | "tests" | "doctors" | "module";
+export type AdminView = "analytics" | "upload" | "reports" | "patients" | "patient-dashboard" | "appointments" | "tests" | "doctors" | "module";
 
 export interface NavigationNode {
   id: string;
@@ -42,6 +42,20 @@ export const ADMIN_NAVIGATION: NavigationNode[] = [
     ["all-patients", "All Patients", "patients"], ["add-patient", "Add New Patient", "patients"],
     ["patient-registration", "Patient Registration", "patients"], ["patient-history", "Patient History"],
     ["patient-profile", "Patient Profile"], ["patient-documents", "Patient Documents"], ["patient-groups", "Patient Groups"],
+  ]),
+  section("patient-dashboard", "Patient Dashboard", Users, [
+    ["patients-dashboard-overview", "Overview", "patient-dashboard"],
+    ["patients-dashboard-total-patients", "Total Patients", "patient-dashboard"],
+    ["patients-dashboard-todays-patients", "Today's Patients", "patient-dashboard"],
+    ["patients-dashboard-new-patients", "New Patients", "patient-dashboard"],
+    ["patients-dashboard-returning-patients", "Returning Patients", "patient-dashboard"],
+    ["patients-dashboard-male-patients", "Male Patients", "patient-dashboard"],
+    ["patients-dashboard-female-patients", "Female Patients", "patient-dashboard"],
+    ["patients-dashboard-corporate-patients", "Corporate Patients", "patient-dashboard"],
+    ["patients-dashboard-outstanding-payments", "Outstanding Payments", "patient-dashboard"],
+    ["patients-dashboard-recent-registrations", "Recent Registrations", "patient-dashboard"],
+    ["patients-dashboard-recent-visits", "Recent Visits", "patient-dashboard"],
+    ["patients-dashboard-growth-analytics", "Patient Growth Analytics", "patient-dashboard"],
   ]),
   section("appointments", "Appointment Management", CalendarDays, [
     ["all-appointments", "All Appointments", "appointments"], ["book-appointment", "Book Appointment", "appointments"],

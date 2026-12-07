@@ -12,6 +12,7 @@ import AdminSidebar, { ADMIN_NAVIGATION, type AdminView, type NavigationNode } f
 import AdminUpload from "@/components/admin/AdminUpload";
 import AdminReports from "@/components/admin/AdminReports";
 import AdminPatients from "@/components/admin/AdminPatients";
+import PatientDashboardWorkspace from "@/components/admin/PatientDashboardWorkspace";
 import AdminAppointments from "@/components/admin/AdminAppointments";
 import AdminTests from "@/components/admin/AdminTests";
 import AdminModuleWorkspace from "@/components/admin/AdminModuleWorkspace";
@@ -190,6 +191,7 @@ export default function AdminPage() {
           {view === "upload" && <AdminUpload />}
           {view === "reports" && <AdminReports />}
           {view === "patients" && <AdminPatients />}
+          {view === "patient-dashboard" && <PatientDashboardWorkspace section={activeId} onNavigate={(id) => { const node = findNode(ADMIN_NAVIGATION, id); if (node) selectNode(node); }} />}
           {view === "appointments" && <AdminAppointments />}
           {view === "tests" && <AdminTests />}
           {view === "doctors" && <AddDoctors />}
