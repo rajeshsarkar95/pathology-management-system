@@ -41,7 +41,9 @@ export function useAuth(requireRole?:"patient" | "admin"){
       document.cookie = "token=; path=/; max-age=0";
       router.push("/login");
     }
-  }, [router, requireRole]);
+  }, [router,requireRole]);
+
+
   const logout = ()=>{
     localStorage.removeItem("user");
     localStorage.removeItem("token");

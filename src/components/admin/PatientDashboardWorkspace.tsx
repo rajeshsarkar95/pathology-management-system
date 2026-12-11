@@ -11,7 +11,9 @@ import {
   Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import toast from "react-hot-toast";
+
 import AdminPatients from "@/components/admin/AdminPatients";
+
 import { formatCurrency } from "@/lib/utils";
 
 export const PATIENT_DASHBOARD_PAGES = [
@@ -37,6 +39,7 @@ type DashboardData = {
   meta: { total: number; page: number; limit: number; totalPages: number };
   analytics?: Record<string, unknown>;
 };
+
 type Props = { section: string; onNavigate?: (id: string) => void };
 type DatePreset = "today" | "last7" | "last30" | "last90" | "thisMonth" | "lastMonth" | "thisYear" | "custom";
 
@@ -45,6 +48,7 @@ const bySection = (value: string): PageSlug => {
   const page = PATIENT_DASHBOARD_PAGES.find((item) => item.id === value || item.slug === value);
   return page?.slug || "overview";
 };
+
 const pageBySlug = (slug: PageSlug) => PATIENT_DASHBOARD_PAGES.find((item) => item.slug === slug)!;
 const localDate = (date: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 const initialFrom = () => {
@@ -52,6 +56,7 @@ const initialFrom = () => {
   date.setDate(date.getDate() - 29);
   return localDate(date);
 };
+
 function presetRange(preset: Exclude<DatePreset, "custom">) {
   const now = new Date();
   const today = localDate(now);
@@ -110,6 +115,7 @@ export default function PatientDashboardWorkspace({ section, onNavigate }: Props
       params.set("from", from);
       params.set("to", to);
     }
+    
     try {
       const response = await fetch(`/api/patients-dashboard/${currentSlug}?${params}`, { cache: "no-store", headers: tokenHeaders() });
       const result = await response.json();
@@ -229,10 +235,15 @@ export default function PatientDashboardWorkspace({ section, onNavigate }: Props
     {currentSlug === "outstanding-payments" && <section className="grid gap-3 sm:grid-cols-3"><MiniMetric label="Patients with outstanding balances" value={stats?.patientsWithDues} loading={loading} /><MiniMetric label="Unpaid patients" value={stats?.unpaidPatients} loading={loading} /><MiniMetric label="Partially paid patients" value={stats?.partiallyPaidPatients} loading={loading} /></section>}
 
     {(isOverview || isGrowth) && <>
-      {isGrowth && <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4"><label className="text-xs font-semibold text-slate-500">Date range<select value={datePreset} onChange={(event) => { const value = event.target.value as DatePreset; setDatePreset(value); if (value !== "custom") { const next = presetRange(value); setFrom(next.from); setTo(next.to); } }} className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"><option value="today">Today</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="last90">Last 90 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="thisYear">This year</option><option value="custom">Custom range</option></select></label><label className="text-xs font-semibold text-slate-500">From<input type="date" value={from} max={to} onChange={(event) => { setDatePreset("custom"); setFrom(event.target.value); }} className="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700" /></label><label className="text-xs font-semibold text-slate-500">To<input type="date" value={to} min={from} onChange={(event) => { setDatePreset("custom"); setTo(event.target.value); }} className="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700" /></label><p className="pb-2 text-xs text-slate-500">Daily, monthly, visit, and report-balance trends follow the selected range.</p></div>}
+      {isGrowth && <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        
+    <label className="text-xs font-semibold text-slate-500">Date range<select value={datePreset} onChange={(event) => { const value = event.target.value as DatePreset; setDatePreset(value); if (value !== "custom") { const next = presetRange(value); setFrom(next.from); setTo(next.to); } }} className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"><option value="today">Today</option><option value="last7">Last 7 days</option><option value="last30">Last 30 days</option><option value="last90">Last 90 days</option><option value="thisMonth">This month</option><option value="lastMonth">Last month</option><option value="thisYear">This year</option><option value="custom">Custom range</option></select></label><label className="text-xs font-semibold text-slate-500">From<input type="date" value={from} max={to} onChange={(event) => { setDatePreset("custom"); setFrom(event.target.value); }} className="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700" /></label><label className="text-xs font-semibold text-slate-500">To<input type="date" value={to} min={from} onChange={(event) => { setDatePreset("custom"); setTo(event.target.value); }} className="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700" /></label><p className="pb-2 text-xs text-slate-500">Daily, monthly, visit, and report-balance trends follow the selected range.</p></div>}
       {loading && !data ? <div className="grid gap-4 lg:grid-cols-2">{[1, 2, 3, 4].map((item) => <div key={item} className="h-72 animate-pulse rounded-2xl bg-slate-100" />)}</div> : <>
         <div className="grid gap-4 xl:grid-cols-2">
-          <ChartCard title="Patient registrations"><ResponsiveContainer width="100%" height="100%"><AreaChart data={(chartData.monthly as Row[] | undefined) || []}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="month" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Area type="monotone" dataKey="registrations" stroke="#4f46e5" fill="#c7d2fe" /></AreaChart></ResponsiveContainer></ChartCard>
+          <ChartCard title="Patient registrations">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={(chartData.monthly as Row[] | undefined) || []}><CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Area type="monotone" dataKey="registrations" stroke="#4f46e5" fill="#c7d2fe" /></AreaChart></ResponsiveContainer></ChartCard>
           {isGrowth && <ChartCard title="Monthly registration line"><ResponsiveContainer width="100%" height="100%"><LineChart data={(chartData.monthly as Row[] | undefined) || []}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="month" tick={{ fontSize: 10 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Line type="monotone" dataKey="registrations" stroke="#4f46e5" strokeWidth={2} dot={{ r: 3 }} /></LineChart></ResponsiveContainer></ChartCard>}
           <ChartCard title="Daily registrations"><ResponsiveContainer width="100%" height="100%"><BarChart data={(chartData.daily as Row[] | undefined) || []}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="date" tick={{ fontSize: 10 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="registrations" fill="#0ea5e9" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></ChartCard>
           {isGrowth && <ChartCard title="Weekly registrations"><ResponsiveContainer width="100%" height="100%"><BarChart data={(chartData.weekly as Row[] | undefined) || []}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="week" tick={{ fontSize: 10 }} /><YAxis allowDecimals={false} tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="registrations" fill="#6366f1" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></ChartCard>}

@@ -65,7 +65,7 @@ export default function AdminPage() {
   const [notificationItems, setNotificationItems] = useState<Array<{ _id: string; fields: Record<string, string | number>; updatedAt: string }>>([]);
   const [notificationsLoading, setNotificationsLoading] = useState(false);
 
-  useEffect(() => {
+  useEffect(() =>{
     let active = true;
     async function verifyAdmin() {
       try {
@@ -133,7 +133,7 @@ export default function AdminPage() {
     const query = globalSearch.trim().toLowerCase();
     if (!query) return;
     const match = (nodes: NavigationNode[]): NavigationNode | undefined => {
-      for (const node of nodes) {
+      for (const node of nodes){
         if (node.label.toLowerCase().includes(query) && !node.children?.length) return node;
         const child = node.children && match(node.children);
         if (child) return child;
@@ -155,7 +155,19 @@ export default function AdminPage() {
   const initials = adminName.trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "AD";
   return (
     <div className="min-h-screen bg-slate-50">
-      <AdminSidebar activeId={activeId} adminName={adminName} mobileOpen={mobileMenuOpen} searchValue={navSearch} onSearchChange={setNavSearch} onClose={() => setMobileMenuOpen(false)} onSelect={(node) => selectNode(node)} collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((collapsed) => !collapsed)} />
+      <AdminSidebar 
+      activeId={activeId} 
+      adminName={adminName} 
+      mobileOpen={mobileMenuOpen} 
+      searchValue={navSearch} 
+      onSearchChange={setNavSearch} 
+      onClose={() => setMobileMenuOpen(false)} 
+      onSelect={(node) => 
+      selectNode(node)} 
+      collapsed={sidebarCollapsed} 
+      onToggleCollapsed={() => 
+      setSidebarCollapsed((collapsed) => !collapsed)} 
+      />
       <main className={cn("min-h-screen transition-[margin] duration-200", sidebarCollapsed ? "md:ml-20" : "md:ml-[17rem]")}>
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex min-h-10 items-center gap-3">
@@ -173,7 +185,10 @@ export default function AdminPage() {
               </label>
               <button type="button" onClick={() => navigate("upload")} className="hidden items-center gap-2 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:flex"><FilePlus2 className="h-4 w-4" /><span className="hidden xl:inline">Create report</span></button>
               <div className="relative">
-                <button type="button" onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }} className="relative rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" aria-label="Notifications" aria-expanded={notificationsOpen}><Bell className="h-[18px] w-[18px]" /></button>
+
+                <button type="button" 
+                onClick={() => { setNotificationsOpen(!notificationsOpen); setProfileOpen(false); }} className="relative rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" aria-label="Notifications" aria-expanded={notificationsOpen}><Bell className="h-[18px] w-[18px]" /></button>
+                
                 {notificationsOpen && <div className="absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl"><div className="flex items-center justify-between px-1 py-1"><p className="text-sm font-semibold text-slate-900">Communication history</p><button type="button" onClick={() => { const node = findNode(ADMIN_NAVIGATION, "communication-history"); if (node) selectNode(node); setNotificationsOpen(false); }} className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">View all</button></div>{notificationsLoading ? <p className="px-1 py-4 text-xs text-slate-500">Loading recent records...</p> : notificationItems.length ? <div className="mt-1 divide-y divide-slate-100">{notificationItems.map((item) => <button key={item._id} type="button" onClick={() => { const node = findNode(ADMIN_NAVIGATION, "communication-history"); if (node) selectNode(node); setNotificationsOpen(false); }} className="block w-full rounded-lg px-2 py-2.5 text-left hover:bg-slate-50"><span className="flex items-center justify-between gap-3"><span className="truncate text-xs font-semibold text-slate-800">{String(item.fields.subject || item.fields.channel || "Communication")}</span><span className="shrink-0 text-[10px] text-slate-400">{item.updatedAt ? new Date(item.updatedAt).toLocaleDateString() : ""}</span></span><span className="mt-1 block truncate text-[11px] text-slate-500">{String(item.fields.recipient || "")}{item.fields.status ? ` · ${String(item.fields.status)}` : ""}</span></button>)}</div> : <p className="px-1 py-4 text-xs text-slate-500">No communication records yet.</p>}</div>}
               </div>
               <div className="relative">

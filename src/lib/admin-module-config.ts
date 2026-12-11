@@ -58,8 +58,8 @@ export const ADMIN_MODULES: Record<AdminModuleId, AdminModuleDefinition> = {
   },
   doctors: {
     id: "doctors", label: "Doctor Management", description: "Track referrals, commission statements, and doctor performance records.",
-    featureIds: ["doctor-referrals", "referring-doctors", "doctor-commissions", "doctor-statements"],
-    fields: [text("doctorName", "Doctor name"), text("doctorId", "Doctor ID", false), text("patientName", "Referred patient", false), text("period", "Statement period", false), { key: "amount", label: "Commission / amount", type: "number", required: false, min: 0 }, { key: "date", label: "Date", type: "date", required: true }, status(["Pending", "Reviewed", "Approved", "Paid", "On hold"]), note],
+    featureIds: ["doctor-referrals", "referring-doctors", "doctor-commissions", "doctor-statements", "doctor-appointments", "doctor-schedules", "doctor-payments", "doctor-leave", "doctor-notes", "doctor-documents", "doctor-account-management", "doctor-activity", "doctor-reports", "doctor-settings"],
+    fields: [text("doctorName", "Doctor name", false), text("doctorId", "Doctor ID", false), text("patientId", "Patient ID", false), text("patientName", "Patient / referral name", false), text("reference", "Reference / test", false), text("period", "Statement period", false), text("time", "Time", false), text("method", "Payment method", false), { key: "amount", label: "Amount / commission", type: "number", required: false, min: 0 }, { key: "rate", label: "Commission rate (%)", type: "number", required: false, min: 0, max: 100 }, { key: "date", label: "Date", type: "date", required: true }, status(["Pending", "Reviewed", "Approved", "Paid", "On hold", "Scheduled", "Completed", "Cancelled", "Archived", "Active", "Inactive"]), note],
   },
   billing: {
     id: "billing", label: "Billing & Payments", description: "Create and track invoices, payments, balances, discounts, taxes, and refunds.",

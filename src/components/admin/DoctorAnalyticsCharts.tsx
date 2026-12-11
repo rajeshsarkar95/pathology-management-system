@@ -1,0 +1,14 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+type Analytics = { registrations: Array<{ _id: string; count: number }>; specialties: Array<{ _id: string; count: number }>; records: Array<{ _id: string; count: number; amount: number; pending: number }> };
+const colors = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#f43f5e", "#8b5cf6"];
+export default function DoctorAnalyticsCharts() {
+ const [data, setData] = useState<Analytics | null>(null);
+ useEffect(() => { const token = localStorage.getItem("token"); fetch("/api/doctors/dashboard/analytics", { cache: "no-store", headers: token ? { Authorization: `Bearer ${token}` } : undefined }).then((r) => r.ok ? r.json() : null).then((j) => { if (j?.success) setData(j.data); }).catch(() => undefined); }, []);
+ if (!data) return null;
+ const records = data.records.map((item) => ({ name: item._id.replace("doctor-", "").replaceAll("-", " "), count: item.count, amount: item.amount }));
+ return <section className="mb-6 grid gap-4 lg:grid-cols-3"><article className="rounded-xl border border-slate-100 bg-white p-4"><h3 className="mb-3 text-sm font-semibold text-slate-800">Doctor registrations · 12 months</h3><div className="h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={data.registrations}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="_id" tick={{ fontSize: 10 }}/><YAxis allowDecimals={false} tick={{ fontSize: 10 }}/><Tooltip/><Bar dataKey="count" name="Doctors" fill="#4f46e5" radius={[4,4,0,0]}/></BarChart></ResponsiveContainer></div></article><article className="rounded-xl border border-slate-100 bg-white p-4"><h3 className="mb-3 text-sm font-semibold text-slate-800">Specialization distribution</h3><div className="h-56"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={data.specialties} dataKey="count" nameKey="_id" outerRadius={78} label={({ name, value }) => `${name}: ${value}`} labelLine={false}>{data.specialties.map((item, index) => <Cell key={item._id} fill={colors[index % colors.length]}/>)}</Pie><Tooltip/></PieChart></ResponsiveContainer></div></article><article className="rounded-xl border border-slate-100 bg-white p-4"><h3 className="mb-3 text-sm font-semibold text-slate-800">Referral, appointment & commission records</h3><div className="h-56"><ResponsiveContainer width="100%" height="100%"><BarChart data={records} layout="vertical"><CartesianGrid strokeDasharray="3 3" horizontal={false}/><XAxis type="number" allowDecimals={false}/><YAxis type="category" dataKey="name" width={95} tick={{ fontSize: 10 }}/><Tooltip/><Bar dataKey="count" name="Records" fill="#0ea5e9" radius={[0,4,4,0]}/></BarChart></ResponsiveContainer></div></article></section>;
+}

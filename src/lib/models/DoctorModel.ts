@@ -1,5 +1,6 @@
 import mongoose, { Document, Schema } from "mongoose";
 import bcrypt from "bcryptjs";
+import { nextSequence } from "../mongodb";
 
 export const DOCTOR_SPECIALTIES = [
   "Pathology",
@@ -23,6 +24,7 @@ export const VERIFICATION_STATUSES = ["Pending", "Verified", "Rejected"] as cons
 export const AVATAR_COLORS = ["blue", "violet", "emerald", "rose", "amber"] as const;
 
 export interface DoctorDocumentFile {
+  documentId?: string;
   title?: string;
   name: string;
   mimeType: string;
@@ -68,6 +70,12 @@ export interface IDoctor extends Document {
   consultationTimings?: string;
   joiningDate: string;
   notes?: string;
+  qualifications?: Array<{ degree: string; institution?: string; year?: number }>;
+  registrationNumber?: string;
+  bankDetails?: { accountHolder?: string; accountNumber?: string; ifsc?: string; bankName?: string };
+  signature?: DoctorDocumentFile;
+  stamp?: DoctorDocumentFile;
+  archivedAt?: Date;
   registrationCertificate?: DoctorDocumentFile;
   identityProof?: DoctorIdentityProof;
   documents?: DoctorDocumentFile[];
@@ -82,6 +90,7 @@ export interface IDoctor extends Document {
 
 const DocumentFileSchema = new Schema(
   {
+    documentId: { type: String, trim: true, default: "" },
     title: { type: String, trim: true, default: "" },
     name: { type: String, trim: true, default: "" },
     mimeType: { type: String, trim: true, default: "" },
@@ -146,6 +155,17 @@ const DoctorSchema = new Schema<IDoctor>(
     consultationTimings: { type: String, trim: true, default: "" },
     joiningDate: { type: String, required: true },
     notes: { type: String, trim: true, default: "" },
+    qualifications: { type: [{ degree: { type: String, required: true, trim: true }, institution: { type: String, trim: true }, year: { type: Number, min: 1950, max: 2100 } }], default: [] },
+    registrationNumber: { type: String, trim: true, default: "", index: true },
+    bankDetails: {
+      accountHolder: { type: String, trim: true, default: "" },
+      accountNumber: { type: String, trim: true, default: "" },
+      ifsc: { type: String, trim: true, uppercase: true, default: "" },
+      bankName: { type: String, trim: true, default: "" },
+    },
+    signature: { type: DocumentFileSchema, default: undefined },
+    stamp: { type: DocumentFileSchema, default: undefined },
+    archivedAt: { type: Date, default: null, index: true },
     registrationCertificate: { type: DocumentFileSchema, default: undefined },
     identityProof: { type: IdentityProofSchema, default: undefined },
     documents: { type: [DocumentFileSchema], default: [] },
@@ -167,6 +187,15 @@ const DoctorSchema = new Schema<IDoctor>(
   { timestamps: true }
 );
 
+DoctorSchema.index({ firstName: 1, lastName: 1 });
+DoctorSchema.index({ specialty: 1, isActive: 1 });
+DoctorSchema.pre("validate", async function () {
+  if (!this.doctorId && this.isNew) {
+    const sequence = await nextSequence("doctors");
+    this.doctorId = `DOC-${String(sequence).padStart(6, "0")}`;
+  }
+});
+
 DoctorSchema.pre("save", async function () {
   if (!this.fullName) {
     this.fullName = `${this.firstName} ${this.lastName}`.trim();
@@ -178,3 +207,18 @@ DoctorSchema.pre("save", async function () {
 
 export const Doctor =
   mongoose.models.Doctor || mongoose.model<IDoctor>("Doctor", DoctorSchema);
+
+export interface IDoctorSpecialization extends Document {
+  name: string;
+  description?: string;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+const DoctorSpecializationSchema = new Schema<IDoctorSpecialization>({
+  name: { type: String, required: true, trim: true, unique: true, maxlength: 100 },
+  description: { type: String, trim: true, maxlength: 500, default: "" },
+  isActive: { type: Boolean, default: true, index: true },
+}, { timestamps: true });
+
+export const DoctorSpecialization = mongoose.models.DoctorSpecialization || mongoose.model<IDoctorSpecialization>("DoctorSpecialization", DoctorSpecializationSchema);

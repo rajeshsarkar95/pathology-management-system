@@ -88,6 +88,19 @@ function getModuleId(value: string) {
 }
 
 async function validateLinkedRecords(moduleId: keyof typeof ADMIN_MODULES, fields: JsonRecord) {
+  if (moduleId === "doctors") {
+    const db = await getDb();
+    const doctorId = typeof fields.doctorId === "string" ? fields.doctorId.trim() : "";
+    if (doctorId) {
+      const doctor = await db.collection("doctors").findOne({ doctorId, archivedAt: null }, { projection: { _id: 1 } });
+      if (!doctor) return "Doctor ID does not match an active doctor";
+    } else if (!fields.doctorName) return "Provide a doctor ID or doctor name";
+    const patientId = typeof fields.patientId === "string" ? fields.patientId.trim() : "";
+    if (patientId) {
+      const patient = await db.collection("patients").findOne({ id: patientId }, { projection: { _id: 1 } });
+      if (!patient) return "Patient ID does not match a registered patient";
+    }
+  }
   if (moduleId !== "patients" && moduleId !== "billing") return null;
   const patientId = fields.patientId;
   if (typeof patientId !== "string" || !patientId.trim()) return "Patient ID is required";

@@ -106,7 +106,10 @@ export const ADMIN_NAVIGATION: NavigationNode[] = [
   ]),
   section("doctors", "Doctor Management", Stethoscope, [
     ["all-doctors", "All Doctors", "doctors"], ["add-doctor", "Add Doctor", "doctors"], ["doctor-referrals", "Doctor Referrals"],
-    ["referring-doctors", "Referring Doctors"], ["doctor-commissions", "Doctor Commissions"], ["doctor-statements", "Doctor Statements"],
+    ["referring-doctors", "Referring Doctors"], ["doctor-appointments", "Doctor Appointments"], ["doctor-schedules", "Doctor Schedules"],
+    ["doctor-commissions", "Doctor Commissions"], ["doctor-statements", "Doctor Statements"], ["doctor-payments", "Doctor Payments"],
+    ["doctor-leave", "Leave Management"], ["doctor-notes", "Doctor Notes"], ["doctor-documents", "Doctor Documents"],
+    ["doctor-account-management", "Doctor Accounts"], ["doctor-activity", "Activity Timeline"], ["doctor-reports", "Doctor Reports"], ["doctor-settings", "Doctor Settings"],
     ["doctor-performance", "Doctor Performance", "analytics"],
   ]),
   section("billing", "Billing & Payments", Wallet, [

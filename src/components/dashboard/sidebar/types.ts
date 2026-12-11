@@ -6,7 +6,8 @@ export type DashboardView =
   | "history"
   | "Doctor"
   | "Patientregistration"
-  | "HomeSampleCollection";
+  | "HomeSampleCollection"
+  | (string & {});
 
 export interface DashboardMenuItem {
   id: string;
